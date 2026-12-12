@@ -1,33 +1,54 @@
 ---
 title: Keys
 icon: "/icons/key.svg"
-description: The public key reads what is published. The preview key reads drafts.
+description: TuxCMS has two API keys. The public key reads published content. The preview key also reads drafts.
 ---
 
-Every request to a `/public` endpoint needs a key, sent as a bearer token:
+## Get your keys
 
-```http
-Authorization: Bearer tux_pub_...
+Your keys are in your site's dashboard, at `/admin/dashboard/api#keys`. For a site at `https://example.com`, open:
+
+```text
+https://example.com/admin/dashboard/api#keys
 ```
 
-Without one the answer is `401`. An admin finds both keys under **API & webhooks**, **API keys** in the dashboard.
+You can also click **API & webhooks** in the sidebar, then the **API keys** tab. You need permission to manage settings to see it.
 
-## The public key
+1. Under **Public key**, click **Copy**.
+2. To read drafts as well, click **Make preview key** under **Preview key**, then **Copy**. The preview key is shown only once, so copy it straight away.
 
-Starts with `tux_pub_`. It reads only what is published, the same content anyone can see on the site, so it is safe in browser code and in a public repository's build settings.
+## Send a key with each request
 
-The dashboard shows how often the key is used, when it was last used and, when a browser sends an `Origin` or `Referer`, which sites use it.
+Add the key to the `Authorization` header as a bearer token:
 
-## The preview key
+```bash
+curl https://example.com/api/v1/public/posts \
+  -H "Authorization: Bearer tux_pub_..."
+```
 
-Starts with `tux_prv_`. It reads drafts as well, through the [draft preview](/draft-preview) endpoints, which the public key cannot open (they answer `403`).
+A request to a `/public` endpoint without a valid key returns `401`.
+
+## Which key to use
+
+| Key | Starts with | Reads | Where to keep it |
+| --- | --- | --- | --- |
+| Public key | `tux_pub_` | Published content | Anywhere, including browser code |
+| Preview key | `tux_prv_` | Published content and drafts | Your site's server only |
+
+Use the public key for everything your site shows to visitors. Use the preview key only for [draft preview](/draft-preview). The public key returns `403` on the draft preview endpoints.
 
 <Warning icon="/icons/alert.svg">
-  Keep the preview key on your site's server, for example in an environment variable such as `TUXCMS_PREVIEW_KEY`. Never put it in browser code: anyone who has it can read unpublished drafts.
+  Never put the preview key in browser code. Anyone who has it can read your drafts. Store it on your server, for example as `TUXCMS_PREVIEW_KEY`.
 </Warning>
 
-The preview key is shown once, when it is made. **Replace key** makes a new one, and the old one stops working at once.
+## Replace the preview key
 
-## No key needed
+Click **Replace key** under **Preview key**. The old key stops working immediately, so update `TUXCMS_PREVIEW_KEY` on your site's server straight away.
 
-The [page endpoints](/api-reference/pages/get-a-page-by-its-path), [search](/api-reference/search/search) and the [forms](/forms) are open, because a TuxCMS site's own pages use them too.
+## Endpoints that need no key
+
+These endpoints work without a key:
+
+- [Pages](/api-reference/pages/get-a-page-by-its-path)
+- [Search](/api-reference/search/search)
+- [Forms](/forms)
