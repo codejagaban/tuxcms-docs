@@ -1,21 +1,20 @@
 ---
 title: Draft preview
+icon: "/icons/view.svg"
 description: Let editors see a TuxCMS draft on your own site before they publish it.
 ---
 
-In this guide, you'll learn how draft preview works and how to set it up, so editors can open a draft on your own site, rendered by your own code, before they publish it. By the end, the page and post editors in TuxCMS will show a **Preview on site** button that opens the draft on your site.
+Draft preview opens an unpublished page or post on your own site, rendered by your own code. Once it is set up, the page and post editors in TuxCMS show a **Preview on site** button.
 
-## Prerequisites
-
-To follow along with this guide, you'll need the following:
+## Requirements
 
 - A site that reads its content from TuxCMS. See the [Quickstart](/quickstart).
 - An admin account on the TuxCMS site.
-- Somewhere on your site that runs on the server when a page is opened, such as a Next.js route handler or an Astro endpoint.
+- Server-side code that runs when a page is opened, such as a Next.js route handler or an Astro endpoint.
 
-## How draft preview works
+## How it works
 
-A draft must never reach your public pages, so previews go through a short, checked handshake:
+Drafts never reach your public pages. Each preview goes through a signed handshake:
 
 1. An editor clicks **Preview on site**. If you added several sites, they pick one.
 2. TuxCMS opens `https://your-site/api/draft?path=/about&token=...`. The token is signed, names the path, and works for one hour.
@@ -24,7 +23,7 @@ A draft must never reach your public pages, so previews go through a short, chec
 
 ## Make a preview key
 
-The preview endpoints read drafts, so they need their own key, which only your server holds.
+The preview endpoints read drafts and need their own key. Only your server holds it.
 
 1. In the TuxCMS dashboard, click **API & webhooks**.
 2. Under **API keys**, find **Preview key** and click **Make preview key**.
@@ -40,7 +39,7 @@ TUXCMS_PREVIEW_KEY=tux_prv_...
 
 ## Add your sites
 
-Next, tell TuxCMS where your site lives, so **Preview on site** knows which address to open.
+**Preview on site** opens the address you add here.
 
 1. In the same card, under **Your sites**, enter your site's address, such as `https://acme.com`.
 2. To add a staging copy too, click **Add a site** and enter its address.
@@ -48,7 +47,7 @@ Next, tell TuxCMS where your site lives, so **Preview on site** knows which addr
 
 ## Add the /api/draft route
 
-Now that TuxCMS knows your site, let's add the route it opens. It checks the token before anything else:
+Before anything else, the route sends the `token` from the address to [`GET /public/preview/verify`](/api-reference/draft-preview/check-a-preview-token) with the preview key:
 
 ```js
 const res = await fetch(
@@ -60,11 +59,10 @@ if (!res.ok) return new Response('This preview link is not valid.', { status: 40
 const { data } = await res.json(); // { path: "/about" }
 ```
 
-The code above:
-
-- Sends the **`token`** from the address to [`GET /public/preview/verify`](/api-reference/draft-preview/check-a-preview-token), with the preview key.
-- Stops with a **`403`** if TuxCMS doesn't accept the token. It has run out, been changed, or never came from TuxCMS.
-- Reads **`data.path`**, the page the token was made for. Redirect to this path, not to the `path` in the address, so the route can't be used to send people elsewhere.
+| Value | Description |
+| --- | --- |
+| `403` | Returned when TuxCMS rejects the token. It has run out, been changed, or never came from TuxCMS. |
+| `data.path` | The page the token was made for. Redirect to this path, not to the `path` in the address, so the route cannot send people elsewhere. |
 
 **Note:** Never switch on draft mode without this check. Anyone can open `/api/draft` on your site.
 
@@ -72,20 +70,16 @@ See the whole route for [Next.js](/frameworks/nextjs#add-draft-preview) and [Ast
 
 ## Read drafts while previewing
 
-With draft mode on, swap each public request for its preview twin:
+With draft mode on, replace each public request with its preview equivalent:
 
 | Instead of | Use |
 | --- | --- |
 | `GET /pages/resolve?path=/about` | `GET /public/preview/pages?path=/about` |
 | `GET /public/posts/{slug}` | `GET /public/preview/posts/{slug}` |
 
-The answers have the same shape, so your templates don't change. A previewed post also has a `status` of `draft` or `published`, and preview answers are never cached.
+The responses have the same shape, so your templates stay the same. A previewed post also has a `status` of `draft` or `published`. Preview responses are never cached.
 
-## Conclusion
+## Related
 
-In this guide, you've learned how draft preview hands a draft from TuxCMS to your site, how to make a preview key and add your sites, and how to check the token before switching on draft mode.
-
-Some possible next steps:
-
-- **Next.js:** Add draft mode to the App Router. See [Next.js](/frameworks/nextjs#add-draft-preview).
-- **Astro:** Preview with on-demand rendering. See [Astro](/frameworks/astro#add-draft-preview).
+- [Next.js](/frameworks/nextjs#add-draft-preview): draft mode in the App Router.
+- [Astro](/frameworks/astro#add-draft-preview): preview with on-demand rendering.

@@ -1,13 +1,12 @@
 ---
 title: Quickstart
-description: Read the posts from a TuxCMS site in another site's code.
+icon: "/icons/quickstart.svg"
+description: Fetch your published blog posts as JSON and show them on a site you build.
 ---
 
-In this guide, you'll learn how to read the published posts of a TuxCMS site from your own code, with nothing but the site's public key and a `fetch` call. By the end, you'll have the newest posts as JSON and a webhook that tells your site when they change.
+The public API returns the published posts of a TuxCMS site as JSON. Use it to show your blog on a site you build yourself.
 
-## Prerequisites
-
-To follow along with this guide, you'll need the following:
+## Requirements
 
 - A TuxCMS site with at least one published blog post.
 - An admin account on that site.
@@ -15,7 +14,7 @@ To follow along with this guide, you'll need the following:
 
 ## Copy your public key
 
-Every request to the public API carries a key, so TuxCMS knows the request comes from a site you set up. The public key only reads what is already published, so it's safe in browser code.
+Every request to the public API carries a key. The public key reads only published content, so it is safe in browser code.
 
 1. In the TuxCMS dashboard, click **API & webhooks** in the sidebar.
 2. Under **API keys**, find the public key. It starts with `tux_pub_`.
@@ -25,7 +24,7 @@ Every request to the public API carries a key, so TuxCMS knows the request comes
 
 ## Save the key in your project
 
-Keep the key and the TuxCMS address out of your code, in your project's environment. Add them to `.env`:
+Store the key and the TuxCMS address in your project's environment, not in your code. Add them to `.env`:
 
 ```bash .env
 TUXCMS_URL=https://example.com
@@ -36,7 +35,7 @@ Replace `https://example.com` with the address of your TuxCMS site.
 
 ## Fetch the posts
 
-Now that your project has the key, let's ask for the posts. Send the key as a bearer token:
+Call `/api/v1/public/posts` with the key as a bearer token. The endpoint lists published posts, newest first. Without the key, it returns `401`.
 
 <CodeGroup>
 ```js JavaScript
@@ -60,13 +59,9 @@ $posts = json_decode($res, true)['data'];
 ```
 </CodeGroup>
 
-The code above:
+## Response
 
-- Calls **`/api/v1/public/posts`** on your TuxCMS site, which lists published posts, newest first.
-- Sends the key in the **`Authorization`** header. Without it, TuxCMS answers `401`.
-- Reads **`data`**, the posts, and **`meta`**, which says how many pages of posts there are.
-
-The answer looks like this:
+The response holds the posts in `data` and the page count in `meta`:
 
 ```json
 {
@@ -87,11 +82,16 @@ The answer looks like this:
 }
 ```
 
-Each page holds nine posts. Ask for the next one with `?page=2`, or up to 50 at a time with `?per_page=50`.
+## Pagination
 
-## Rebuild when editors publish
+| Parameter | Description |
+| --- | --- |
+| `page` | The page to return, such as `?page=2`. |
+| `per_page` | Posts per page. Default 9, maximum 50. |
 
-If your site is built ahead of time, it won't see new posts until it's built again. A webhook lets the **Publish** button in TuxCMS start that build for you.
+## Rebuild on publish
+
+A site built ahead of time shows new posts only after its next build. A webhook starts that build when an editor clicks **Publish** in TuxCMS.
 
 1. In your host, make a deploy hook and copy its address. On Vercel, it's under **Settings** > **Git** > **Deploy Hooks**.
 2. In the TuxCMS dashboard, click **API & webhooks**, then the **Webhooks** tab.
@@ -99,14 +99,10 @@ If your site is built ahead of time, it won't see new posts until it's built aga
 4. Enter a **Name**, such as `Vercel`, and paste the hook into **Address to call**.
 5. Click **Add webhook**, then **Test** to send a test call.
 
-From now on, every Publish starts a new build. See [Rebuild on publish](/rebuild-on-publish) for what is sent.
+Every Publish now starts a new build. See [Rebuild on publish](/rebuild-on-publish) for the request body.
 
-## Conclusion
+## Related
 
-In this guide, you've learned how to copy your site's public key, read its published posts with a single request, and rebuild your site every time an editor publishes.
-
-Some possible next steps:
-
-- **Pages:** Build every page with its sections. See [Next.js](/frameworks/nextjs) or [Astro](/frameworks/astro).
-- **Draft preview:** Let editors see a draft on your site before they publish. See [Draft preview](/draft-preview).
-- **Forms:** Send your contact form into the TuxCMS inbox. See [Forms](/forms).
+- [Next.js](/frameworks/nextjs) and [Astro](/frameworks/astro): build every page with its sections.
+- [Draft preview](/draft-preview): show a draft on your site before it is published.
+- [Forms](/forms): send your contact form into the TuxCMS inbox.

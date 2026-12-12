@@ -1,19 +1,17 @@
 ---
 title: Next.js
+icon: "/icons/nextdotjs.svg"
 description: Build a Next.js site on TuxCMS content, with refresh on publish and draft preview.
 ---
 
-In this guide, you'll learn how to read TuxCMS pages and posts in a Next.js App Router site, refresh them the moment an editor publishes, and preview drafts with Next.js draft mode.
+Read TuxCMS pages and posts in a Next.js App Router site, refresh them when an editor publishes, and preview drafts with Next.js draft mode.
 
-## Prerequisites
+## Requirements
 
-To follow along with this guide, you'll need the following:
-
-- A Next.js 15 or later project using the App Router.
+- Next.js 15 or later, using the App Router.
 - A TuxCMS site, with its public key and a preview key. See [Keys](/keys).
-- Some knowledge of TypeScript and React.
 
-## Add your keys
+## Environment variables
 
 Add the keys to `.env.local`. None of them start with `NEXT_PUBLIC_`, so they stay on the server:
 
@@ -24,9 +22,9 @@ TUXCMS_PREVIEW_KEY=tux_prv_...
 REBUILD_SECRET=a-long-random-string
 ```
 
-## Write a TuxCMS helper
+## Create a TuxCMS helper
 
-Every page in your site asks TuxCMS for something, so let's keep those requests in one place. Create `lib/tuxcms.ts`:
+Keep every TuxCMS request in one module, `lib/tuxcms.ts`:
 
 ```ts lib/tuxcms.ts
 import { draftMode } from 'next/headers';
@@ -59,16 +57,17 @@ export async function getPost(slug: string) {
 }
 ```
 
-Let's break down the helper for better understanding:
+| Function | Description |
+| --- | --- |
+| `get` | Sends one request, caches the response for 60 seconds with `next.revalidate`, and returns `data`. A `404` returns `null`, so a page can show the Next.js not-found page. |
+| `getPage` | Finds a page by its path through `/pages/resolve`. Pages need no key. |
+| `getPost` | Reads one post with the public key. |
 
-- **`get`** sends one request, keeps the answer for 60 seconds with **`next.revalidate`**, and returns `data`. A `404` becomes `null`, so a page can show Next.js's not-found page.
-- **`getPage`** finds a page by its path. Pages need no key, so it calls **`/pages/resolve`** without one.
-- **`getPost`** reads one post with the public key.
-- Both check **`draftMode()`**. When an editor is previewing, they read from the preview endpoints with the preview key instead. You'll switch draft mode on later in this guide.
+`getPage` and `getPost` check `draftMode()`. While an editor is previewing, they read from the preview endpoints with the preview key. See [Add draft preview](#add-draft-preview).
 
 ## Show a post
 
-With the helper in place, a post page is short. Create `app/blog/[slug]/page.tsx`:
+Create `app/blog/[slug]/page.tsx`. It awaits `params`, which is a promise from Next.js 15 on, and calls `notFound()` when TuxCMS has no published post with that slug:
 
 ```tsx app/blog/[slug]/page.tsx
 import { notFound } from 'next/navigation';
@@ -88,15 +87,13 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
 }
 ```
 
-This page:
-
-- Awaits **`params`**, which is a promise from Next.js 15 on.
-- Calls **`notFound()`** when TuxCMS has no published post with that slug.
-- Renders **`post.body`**, the post as HTML. TuxCMS cleans what editors write before saving it.
+`post.body` is the post as HTML. TuxCMS cleans what editors write before saving it.
 
 ## Refresh on publish
 
-The helper keeps answers for 60 seconds. To show a change the moment an editor clicks **Publish**, add a route that clears the cache, and point a TuxCMS webhook at it. Create `app/api/rebuild/route.ts`:
+The helper caches responses for 60 seconds. To show a change as soon as an editor clicks **Publish**, add a route that clears the cache and point a TuxCMS webhook at it.
+
+Create `app/api/rebuild/route.ts`. It refuses any call without the right `secret`, then calls `revalidatePath('/', 'layout')` to clear every page:
 
 ```ts app/api/rebuild/route.ts
 import { revalidatePath } from 'next/cache';
@@ -111,12 +108,7 @@ export async function POST(request: Request) {
 }
 ```
 
-The code above:
-
-- Refuses any call without the right **`secret`**, so only TuxCMS can clear your cache.
-- Calls **`revalidatePath('/', 'layout')`**, which clears every page, so the next visitor gets fresh content.
-
-Then add the webhook in TuxCMS:
+Add the webhook in TuxCMS:
 
 1. In the dashboard, click **API & webhooks**, then the **Webhooks** tab.
 2. Click **Add webhook**.
@@ -130,9 +122,9 @@ Then add the webhook in TuxCMS:
 
 ## Add draft preview
 
-Now that pages read from the helper, let's let editors preview drafts. First, add your site under **Your sites** in the dashboard. See [Draft preview](/draft-preview#add-your-sites).
+Add your site under **Your sites** in the dashboard. See [Draft preview](/draft-preview#add-your-sites).
 
-Then create the route that **Preview on site** opens, `app/api/draft/route.ts`:
+Then create `app/api/draft/route.ts`, the route that **Preview on site** opens. It checks the `token` with TuxCMS and never caches the response. `draftMode().enable()` sets a cookie that only Next.js can make, so `getPage` and `getPost` read drafts for this editor. The route then redirects to `data.path`, the page TuxCMS made the token for:
 
 ```ts app/api/draft/route.ts
 import { draftMode } from 'next/headers';
@@ -155,20 +147,10 @@ export async function GET(request: Request) {
 }
 ```
 
-The code above:
-
-- Checks the **`token`** with TuxCMS before anything else, and never caches the answer.
-- Calls **`draftMode().enable()`**, which sets a cookie that only Next.js can make. From then on, `getPage` and `getPost` read drafts for this editor.
-- Redirects to **`data.path`**, the page TuxCMS made the token for.
-
 **Tip:** To let editors leave preview, add a route that calls `(await draftMode()).disable()` and redirects home.
 
-## Conclusion
+## Related
 
-In this guide, you've learned how to read TuxCMS pages and posts in the Next.js App Router through one helper, clear the cache from a TuxCMS webhook on every Publish, and preview drafts with draft mode.
-
-Some possible next steps:
-
-- **Every page:** List them with [`GET /pages/tree`](/api-reference/pages/list-every-page) and render each section by its `type`.
-- **Pictures:** Serve the right size with a `srcset`. See [Images](/images).
-- **Forms:** Send your contact form into TuxCMS. See [Forms](/forms).
+- [`GET /pages/tree`](/api-reference/pages/list-every-page): list every page and render each section by its `type`.
+- [Images](/images): serve the right size with a `srcset`.
+- [Forms](/forms): send your contact form into TuxCMS.

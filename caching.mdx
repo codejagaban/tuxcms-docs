@@ -1,13 +1,14 @@
 ---
 title: Caching and limits
-description: Keep answers for a minute, and ask again cheaply.
+icon: "/icons/clock.svg"
+description: How long the API caches each response, and how many requests you can make.
 ---
 
-## Build ahead, or keep answers briefly
+## Rate limit
 
 The `/public` endpoints are limited to **120 requests a minute** for each connection. Read content when your site is built, or keep what you fetch for a few minutes, rather than asking on every visit.
 
-## What each answer allows
+## Cache headers
 
 Every `/public` answer carries:
 
@@ -16,7 +17,7 @@ Cache-Control: private, max-age=60
 ETag: "5d41402abc4b2a76b9719d911017c592"
 ```
 
-So it may be kept for 60 seconds. After that, send the `ETag` back:
+A response may be cached for 60 seconds. After that, send the `ETag` back:
 
 ```bash
 curl https://example.com/api/v1/public/posts \
@@ -28,6 +29,6 @@ If nothing changed, the answer is an empty `304 Not Modified`, which is quick an
 
 Draft preview answers are never cached: a draft changes with every save.
 
-## Know when to refresh
+## Refresh on publish
 
-Rather than guessing, let TuxCMS tell you. A [webhook](/rebuild-on-publish) is called every time an editor publishes, with a list of what changed.
+A [webhook](/rebuild-on-publish) is called every time an editor publishes, with a list of what changed.
