@@ -1,69 +1,40 @@
 ---
-title: Quickstart
+title: "Tutorial: list your blog posts on your own page"
+sidebarTitle: Quickstart
 icon: "/icons/quickstart.svg"
-description: Fetch your published blog posts as JSON and show them on a site you build.
+description: Build a page that lists your TuxCMS blog posts, in about ten minutes.
 ---
 
 import { Dash, SiteAddress } from "/snippets/dashboard.jsx";
 
-The public API returns the published posts of a TuxCMS site as JSON. Use it to show your blog on a site you build yourself.
+In this tutorial, we will build a web page that lists the blog posts of a TuxCMS site. We will fetch the posts with the API, write them into an HTML page, then publish a new post and watch it appear.
 
-## Requirements
+You need:
 
-- A TuxCMS site with at least one published blog post.
-- An admin account on that site.
-- A project that can make HTTP requests, such as a Next.js, Astro or Nuxt site.
+- A TuxCMS site with at least one published blog post, and an admin account on it.
+- [Node.js](https://nodejs.org) 20.6 or later.
 
-## Copy your public key
+## Copy the public key
 
-Every request to the public API carries a key. The public key reads only published content, so it is safe in browser code.
+Every request we make carries a key. We will use the public key, which reads only what is already published.
 
 1. Open <Dash to="/dashboard/api#keys">API keys</Dash> in your dashboard.
-2. Find the public key. It starts with `tux_pub_`.
-3. Click **Copy**.
+2. Under **Public key**, click **Copy**.
 
-**Note:** Only admins see the API keys screen.
+<SiteAddress />
 
-## Save the key in your project
+The key starts with `tux_pub_`.
 
-Store the key and the TuxCMS address in your project's environment, not in your code. Add them to `.env`:
+## Ask for the posts
 
-```bash .env
-TUXCMS_URL=https://example.com
-TUXCMS_KEY=tux_pub_...
-```
+Let's check the key works before writing any code. In a terminal, run this, with your site's address and the key you copied:
 
-Replace `https://example.com` with the address of your TuxCMS site.
-
-## Fetch the posts
-
-Call `/api/v1/public/posts` with the key as a bearer token. The endpoint lists published posts, newest first. Without the key, it returns `401`.
-
-<CodeGroup>
-```js JavaScript
-const res = await fetch(`${process.env.TUXCMS_URL}/api/v1/public/posts`, {
-  headers: { Authorization: `Bearer ${process.env.TUXCMS_KEY}` },
-});
-const { data: posts, meta } = await res.json();
-```
-
-```bash curl
+```bash
 curl https://example.com/api/v1/public/posts \
   -H "Authorization: Bearer tux_pub_..."
 ```
 
-```php PHP
-$res = file_get_contents(getenv('TUXCMS_URL').'/api/v1/public/posts', false,
-    stream_context_create(['http' => [
-        'header' => 'Authorization: Bearer '.getenv('TUXCMS_KEY'),
-    ]]));
-$posts = json_decode($res, true)['data'];
-```
-</CodeGroup>
-
-## Response
-
-The response holds the posts in `data` and the page count in `meta`:
+The output should look something like this:
 
 ```json
 {
@@ -72,39 +43,111 @@ The response holds the posts in `data` and the page count in `meta`:
       "slug": "notes-on-pricing",
       "title": "Notes on pricing our work",
       "excerpt": "How we price a website, and why.",
-      "cover": null,
-      "tags": [{ "name": "Process", "slug": "process" }],
-      "author": { "id": 1, "name": "Ada Okafor" },
-      "reading_minutes": 4,
       "path": "/blog/notes-on-pricing/",
       "published_at": "2026-12-12T08:24:35+00:00"
     }
   ],
-  "meta": { "current_page": 1, "last_page": 5, "per_page": 9, "total": 41 }
+  "meta": { "current_page": 1, "last_page": 1, "per_page": 9, "total": 1 }
 }
 ```
 
-## Pagination
+Notice that the posts are in `data`, newest first, and that each one has a `title` and a `path`. Those are the two things our page will use.
 
-| Parameter | Description |
-| --- | --- |
-| `page` | The page to return, such as `?page=2`. |
-| `per_page` | Posts per page. Default 9, maximum 50. |
+If you see `401` instead, the key was not copied in full. Copy it again.
 
-## Rebuild on publish
+## Make the project
 
-A site built ahead of time shows new posts only after its next build. A webhook starts that build when an editor clicks **Publish** in TuxCMS.
+Make a folder for the page and go into it:
 
-1. In your host, make a deploy hook and copy its address. On Vercel, it's under **Settings** > **Git** > **Deploy Hooks** ([Vercel's guide](https://vercel.com/docs/deploy-hooks)).
-2. Open <Dash to="/dashboard/api#webhooks">Webhooks</Dash> in your dashboard.
-3. Click **Add webhook**.
-4. Enter a **Name**, such as `Vercel`, and paste the hook into **Address to call**.
-5. Click **Add webhook**, then **Test** to send a test call.
+```bash
+mkdir my-blog-page
+cd my-blog-page
+```
 
-Every Publish now starts a new build. See [Rebuild on publish](/rebuild-on-publish) for the request body.
+Create a file called `.env` in it, with your site's address and the key:
 
-## Related
+```bash .env
+TUXCMS_URL=https://example.com
+TUXCMS_KEY=tux_pub_...
+```
 
-- [Next.js](/frameworks/nextjs) and [Astro](/frameworks/astro): build every page with its sections.
-- [Draft preview](/draft-preview): show a draft on your site before it is published.
-- [Forms](/forms): send your contact form into the TuxCMS inbox.
+## Fetch the posts in code
+
+Now we will do in JavaScript what `curl` did. Create `build.mjs`:
+
+```js build.mjs
+const res = await fetch(`${process.env.TUXCMS_URL}/api/v1/public/posts`, {
+  headers: { Authorization: `Bearer ${process.env.TUXCMS_KEY}` },
+});
+const { data: posts } = await res.json();
+
+for (const post of posts) {
+  console.log(post.title);
+}
+```
+
+Run it:
+
+```bash
+node --env-file=.env build.mjs
+```
+
+The terminal should print the title of each published post:
+
+```text
+Notes on pricing our work
+```
+
+## Write the page
+
+Printing titles proves the data is there. Let's turn it into a page. Replace everything in `build.mjs` with this:
+
+```js build.mjs
+import { writeFile } from 'node:fs/promises';
+
+const res = await fetch(`${process.env.TUXCMS_URL}/api/v1/public/posts`, {
+  headers: { Authorization: `Bearer ${process.env.TUXCMS_KEY}` },
+});
+const { data: posts } = await res.json();
+
+const items = posts
+  .map((post) => `<li><a href="${process.env.TUXCMS_URL}${post.path}">${post.title}</a></li>`)
+  .join('\n');
+
+await writeFile('index.html', `<!doctype html>
+<title>Our blog</title>
+<h1>Our blog</h1>
+<ul>
+${items}
+</ul>`);
+
+console.log(`Wrote index.html with ${posts.length} posts`);
+```
+
+Run it again:
+
+```bash
+node --env-file=.env build.mjs
+```
+
+You should see `Wrote index.html with 1 posts`, with your own count. Open `index.html` in your browser. Each post is a link, and clicking one opens it on your TuxCMS site.
+
+## Publish a post and see it appear
+
+Our page shows what was published when we ran the script. Let's add a post and run it once more.
+
+1. Open <Dash to="/dashboard/blog">Blog</Dash> in your dashboard and write a short post.
+2. Click **Publish**.
+3. Run `node --env-file=.env build.mjs` again, and reload `index.html`.
+
+The new post is at the top of the list.
+
+## What we built
+
+We built a page from TuxCMS content: a key to read it, a request for the posts, and a script that writes them into HTML. Every site built on TuxCMS, in any framework, does these same three things.
+
+## Next steps
+
+- [Rebuild on publish](/rebuild-on-publish): run your build by itself each time an editor publishes.
+- [Next.js](/frameworks/nextjs), [Astro](/frameworks/astro), [Nuxt](/frameworks/nuxt) or [SvelteKit](/frameworks/sveltekit): build a whole site in your framework.
+- [About TuxCMS and your site](/explanation/how-it-fits): why the API works the way it does.
