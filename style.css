@@ -333,6 +333,15 @@ img[src="/icons/user-add.svg"] { --tux-icon: url("/icons/user-add.svg"); }
 [data-layout-item="article"] a:not([data-layout-item]):not([data-component-item]):not([class*="tux-"]):hover {
   text-decoration-color: var(--tux-ink);
 }
+/* Mintlify underlines its own links with a border too faint to see, so a
+   link in running text read as plain words. Give that line real contrast. */
+[data-layout-item="article"] :is(p, li, td) a[data-folium-inline] [class*="border-b"] {
+  border-bottom-color: color-mix(in oklch, var(--tux-ink) 30%, transparent) !important;
+  transition: border-color 140ms var(--tux-ease);
+}
+[data-layout-item="article"] :is(p, li, td) a[data-folium-inline]:hover [class*="border-b"] {
+  border-bottom-color: var(--tux-ink) !important;
+}
 
 /* Inline code */
 [data-layout-item="article"] :not(pre) > code {
