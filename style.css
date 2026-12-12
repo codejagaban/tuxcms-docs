@@ -405,7 +405,7 @@ html[data-current-path="/"] [data-layout-item="right-rail"] { display: none !imp
 
 .tux-home { color: var(--tux-ink); padding-top: 0.5rem; }
 @media (min-width: 1024px) {
-  html[data-current-path="/"] [data-layout-item="article"] { max-width: none !important; width: 100% !important; }
+  html[data-current-path="/"] [data-layout-item="article"] { max-width: 60rem !important; width: 100% !important; }
 }
 .tux-home, .tux-top > *, .tux-grid > * { min-width: 0; }
 .tux-switch { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
