@@ -27,7 +27,7 @@ tags:
   - name: Search
     description: Search pages and posts.
   - name: Draft preview
-    description: Drafts, for the preview key only.
+    description: Pages and posts in any status, including drafts. Needs the preview key.
   - name: Forms
     description: Enquiries, the waitlist and job applications.
 
@@ -51,7 +51,7 @@ components:
       name: slug
       in: path
       required: true
-      description: The post's address name, as in `/blog/<slug>/`.
+      description: The post's slug, as in `/blog/<slug>/`.
       schema: { type: string }
       example: notes-on-pricing
 
@@ -60,7 +60,7 @@ components:
       description: Send it back in `If-None-Match` to get an empty `304` when nothing changed.
       schema: { type: string }
     CacheControl:
-      description: The answer may be kept for 60 seconds.
+      description: "`private, max-age=60`: the response may be cached for 60 seconds."
       schema: { type: string, example: "max-age=60, private" }
 
   responses:
@@ -370,7 +370,7 @@ paths:
     get:
       tags: [Site]
       summary: Get the site
-      description: What every page needs, in one call. Analytics IDs, form keys and mail settings never come through.
+      description: "Returns the site's name, menu, contact details and social links. Private settings, such as analytics IDs and mail settings, are not included."
       operationId: getSite
       security: [{ publicKey: [] }]
       responses:
@@ -393,7 +393,7 @@ paths:
     get:
       tags: [Blog]
       summary: List posts
-      description: Published posts, newest first. The body comes only with a single post, so a list stays light.
+      description: "Returns published posts, newest first, without their body. Get a single post to read its body."
       operationId: listPosts
       security: [{ publicKey: [] }]
       parameters:
@@ -422,7 +422,7 @@ paths:
     get:
       tags: [Blog]
       summary: Get a post
-      description: One published post, with its body. A draft answers `404`; use the preview endpoint for drafts.
+      description: "Returns one published post with its body. Drafts return `404`: read them with Preview a post."
       operationId: getPost
       security: [{ publicKey: [] }]
       parameters:
@@ -446,7 +446,7 @@ paths:
     get:
       tags: [Blog]
       summary: List tags
-      description: Tags on at least one published post, by name.
+      description: "Returns every tag used on at least one published post, sorted by name."
       operationId: listPostTags
       security: [{ publicKey: [] }]
       responses:
@@ -471,7 +471,7 @@ paths:
     get:
       tags: [Blog]
       summary: List authors
-      description: Authors with at least one published post, by name.
+      description: "Returns every author with at least one published post, sorted by name."
       operationId: listPostAuthors
       security: [{ publicKey: [] }]
       responses:
@@ -496,7 +496,7 @@ paths:
     get:
       tags: [Jobs]
       summary: List open jobs
-      description: Open vacancies, newest first. A vacancy past its closing date is left out.
+      description: "Returns open vacancies, newest first. Vacancies past their closing date are not included."
       operationId: listJobs
       security: [{ publicKey: [] }]
       responses:
@@ -514,9 +514,7 @@ paths:
     get:
       tags: [Jobs]
       summary: Get a job
-      description: >-
-        One open vacancy, with its description and lists. Applications go to
-        `POST /job-applications` with the job's slug.
+      description: "Returns one open vacancy with its full description. To apply, send the job's slug to Apply for a job."
       operationId: getJob
       security: [{ publicKey: [] }]
       parameters:
@@ -537,6 +535,7 @@ paths:
     get:
       tags: [Media]
       summary: Get a file
+      description: "Returns one uploaded file by its ID. Pictures include WebP sizes for a `srcset`."
       operationId: getMedia
       security: [{ publicKey: [] }]
       parameters:
@@ -557,9 +556,7 @@ paths:
     get:
       tags: [Media]
       summary: Find a file by its address
-      description: >-
-        The same as getting a file, found by the address a page's content uses
-        for it. Use it to turn a picture in a page into an image with sizes.
+      description: "Returns the same file as Get a file, looked up by its URL. Use it for pictures inside page content."
       operationId: findMedia
       security: [{ publicKey: [] }]
       parameters:
@@ -580,10 +577,7 @@ paths:
     get:
       tags: [Pages]
       summary: Get a page by its path
-      description: >-
-        Finds a published page by its full path, with its visible sections,
-        SEO and children. An empty path or `/` returns the homepage. No key
-        is needed.
+      description: "Returns a published page by its full path, with its visible sections, SEO fields and child pages. An empty path or `/` returns the homepage. No key needed."
       operationId: resolvePage
       security: []
       parameters:
@@ -603,6 +597,7 @@ paths:
     get:
       tags: [Pages]
       summary: Get the homepage
+      description: "Returns the page set as the homepage, with its visible sections and SEO fields. No key needed."
       operationId: getHomepage
       security: []
       responses:
@@ -620,7 +615,7 @@ paths:
     get:
       tags: [Pages]
       summary: List every page
-      description: Every published page, nested under its parent through `children`, ordered by `order` then title. Use it to build every page at build time.
+      description: "Returns every published page as a tree, with child pages under `children`, sorted by `order`, then title. No key needed."
       operationId: getPageTree
       security: []
       responses:
@@ -637,7 +632,7 @@ paths:
     get:
       tags: [Search]
       summary: Search
-      description: Published pages whose title, content or excerpt contain the words, most recently updated first, and matching posts, newest first.
+      description: "Returns published pages and posts that match the words in their title, content or excerpt. Pages are sorted by last update, posts newest first. No key needed."
       operationId: search
       security: []
       parameters:
@@ -678,9 +673,7 @@ paths:
     get:
       tags: [Draft preview]
       summary: Check a preview token
-      description: >-
-        Your site's `/api/draft` route calls this with the token from Preview
-        on site before it switches on draft mode.
+      description: "Checks a preview token and returns the path it was made for. Call it from your `/api/draft` route before showing a draft."
       operationId: verifyPreview
       security: [{ previewKey: [] }]
       parameters:
@@ -705,7 +698,7 @@ paths:
     get:
       tags: [Draft preview]
       summary: Preview a page
-      description: A page by its path, whatever its status, with only its visible sections. An empty path is the homepage. Never cached.
+      description: "Returns a page by its path in any status, including drafts. An empty path returns the homepage. Never cached."
       operationId: previewPage
       security: [{ previewKey: [] }]
       parameters:
@@ -727,7 +720,7 @@ paths:
     get:
       tags: [Draft preview]
       summary: Preview a post
-      description: A post by its address name, whatever its status. Never cached.
+      description: "Returns a post by its slug in any status, including drafts. Never cached."
       operationId: previewPost
       security: [{ previewKey: [] }]
       parameters:
@@ -754,10 +747,7 @@ paths:
     get:
       tags: [Forms]
       summary: Get a form token
-      description: >-
-        Fetch one when the form page opens and send it as `form_token`. A form
-        sent without one, or within three seconds of it, is held as spam.
-        Limited to 30 a minute.
+      description: "Returns a token to send as `form_token` with a form. A form sent without one, or less than three seconds after getting it, is marked as spam. Limited to 30 requests a minute."
       operationId: getFormToken
       security: []
       responses:
@@ -775,11 +765,7 @@ paths:
     post:
       tags: [Forms]
       summary: Send an enquiry
-      description: >-
-        Lands in the dashboard's Enquiries and is emailed to the site. Any
-        other field is kept as a detail, so `service` arrives as
-        `details.service`. Limited to 5 a minute. A message judged to be spam
-        still gets the usual thank you.
+      description: "Saves an enquiry to the dashboard's Enquiries and emails it to the site. Extra fields are saved under `details`, so `service` becomes `details.service`. Limited to 5 requests a minute."
       operationId: sendEnquiry
       security: []
       requestBody:
@@ -802,10 +788,10 @@ paths:
                   description: Up to 20 extra answers, each a short value or a flat list.
                   example: { budget: "£5,000 to £10,000" }
                 form_token: { type: string, description: "From `GET /form-token`." }
-                website: { type: string, description: Leave empty. A hidden field people never see. }
+                website: { type: string, description: A spam trap. Hide it from visitors and send it empty. }
       responses:
         "201":
-          description: Received.
+          description: The form was saved.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Thanks" }
@@ -816,10 +802,7 @@ paths:
     post:
       tags: [Forms]
       summary: Join the waitlist
-      description: >-
-        Only on a site whose theme has a waitlist; anywhere else it answers
-        `404`. An address already on the list gets the same answer. Limited to
-        5 a minute.
+      description: "Adds an email address to the site's waitlist. Returns `404` when the site's theme has no waitlist. Limited to 5 requests a minute."
       operationId: joinWaitlist
       security: []
       requestBody:
@@ -833,10 +816,10 @@ paths:
                 email: { type: string, format: email }
                 name: { type: string, maxLength: 255 }
                 form_token: { type: string }
-                website: { type: string, description: Leave empty. }
+                website: { type: string, description: A spam trap. Hide it from visitors and send it empty. }
       responses:
         "201":
-          description: On the list.
+          description: The address was added, or was already on the list.
           content:
             application/json:
               schema:
@@ -851,9 +834,7 @@ paths:
     post:
       tags: [Forms]
       summary: Apply for a job
-      description: >-
-        Lands in the dashboard's Applications and is emailed to the vacancy's
-        address, which is never shown. Limited to 5 a minute.
+      description: "Saves a job application to the dashboard's Applications and emails it to the vacancy's contact. Limited to 5 requests a minute."
       operationId: applyForJob
       security: []
       requestBody:
@@ -872,7 +853,7 @@ paths:
                 cv: { type: string, format: binary, description: "PDF, DOC or DOCX, up to 5 MB." }
       responses:
         "201":
-          description: Received.
+          description: The form was saved.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Thanks" }
