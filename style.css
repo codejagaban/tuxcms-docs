@@ -397,3 +397,213 @@ img[src="/icons/work.svg"] { --tux-icon: url("/icons/work.svg"); }
 /* Right rail */
 [data-layout-item="table-of-contents-item"] { color: var(--tux-muted) !important; }
 [data-layout-item="table-of-contents-item"]:hover { color: var(--tux-ink) !important; }
+
+/* ---------- Home: the Vercel docs front page, in dashboard dress ---------- */
+
+html[data-current-path="/"] [data-layout-item="page-header"],
+html[data-current-path="/"] [data-layout-item="right-rail"] { display: none !important; }
+
+.tux-home { color: var(--tux-ink); padding-top: 0.5rem; }
+@media (min-width: 1024px) {
+  html[data-current-path="/"] [data-layout-item="article"] { max-width: none !important; width: 100% !important; }
+}
+.tux-home, .tux-top > *, .tux-grid > * { min-width: 0; }
+.tux-switch { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+
+/* Mintlify wraps every link's text in two underlined spans. Flatten them so
+   the cards and buttons lay out as written. */
+.tux-card > span:not([class*="tux-"]),
+.tux-card > span:not([class*="tux-"]) > span:not([class*="tux-"]),
+.tux-btn > span:not([class*="tux-"]),
+.tux-btn > span:not([class*="tux-"]) > span:not([class*="tux-"]) {
+  display: contents !important;
+}
+
+.tux-top {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 3rem;
+  align-items: start;
+  padding-bottom: 1rem;
+}
+
+.tux-top__title {
+  margin: 0 !important;
+  font-size: clamp(2.6rem, 4.4vw, 3.5rem) !important;
+  line-height: 1 !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.06em !important;
+  color: var(--tux-ink) !important;
+}
+.tux-top__say {
+  margin: 1.25rem 0 0 !important;
+  max-width: 34rem;
+  font-size: 1.0625rem !important;
+  line-height: 1.65 !important;
+  color: var(--tux-muted) !important;
+}
+.tux-actions { margin-top: 1.75rem; display: flex; flex-wrap: wrap; gap: 0.625rem; }
+
+/* The dashboard's buttons: fully round, 36px, 14px medium. */
+.tux-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0.375rem 1rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none !important;
+  transition: background-color 150ms var(--tux-ease), color 150ms var(--tux-ease);
+}
+.tux-btn--go { background: var(--tux-accent); color: var(--tux-accent-ink) !important; }
+.tux-btn--go:hover { background: var(--tux-accent-strong); }
+.tux-btn--soft { background: var(--tux-paper-3); color: var(--tux-ink) !important; }
+.tux-btn--soft:hover { background: color-mix(in oklch, var(--tux-paper-3), var(--tux-ink) 7%); }
+.tux-btn svg { width: 16px; height: 16px; transition: transform 200ms var(--tux-ease); }
+.tux-btn:hover svg { transform: translate(2px, -2px); }
+
+/* The example panel: segmented control on top, CodeSample below. */
+.tux-try { min-width: 0; }
+.tux-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--tux-paper-3);
+  margin-bottom: 0.75rem;
+}
+.tux-switch button {
+  height: 2rem;
+  white-space: nowrap;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font: 500 0.8125rem/1 var(--tux-sans);
+  color: var(--tux-muted);
+  cursor: pointer;
+  transition: color 160ms var(--tux-ease), background-color 160ms var(--tux-ease), box-shadow 160ms var(--tux-ease);
+}
+.tux-switch button:hover { color: var(--tux-ink); }
+.tux-switch button[aria-selected="true"] {
+  background: var(--tux-paper);
+  color: var(--tux-ink);
+  box-shadow: var(--tux-chip-edge);
+}
+
+.tux-sample {
+  border-radius: 0.875rem;
+  background: var(--tux-paper-2);
+  box-shadow: inset 0 0 0 1px var(--tux-hairline);
+  overflow: hidden;
+}
+.tux-sample__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--tux-muted);
+}
+.tux-sample__head svg { width: 16px; height: 16px; }
+.tux-sample pre {
+  margin: 0 !important;
+  padding: 0.625rem 1rem 1rem !important;
+  border: 0 !important;
+  background: transparent !important;
+  font: 12.5px/20px var(--tux-mono) !important;
+  color: var(--tux-ink) !important;
+  white-space: pre;
+  overflow-x: auto;
+}
+.tux-sample .c { color: var(--tux-code-keyword); }
+.tux-sample .s { color: var(--tux-code-string); }
+.tux-sample .p { color: var(--tux-muted); }
+
+/* Sections */
+.tux-section { padding-top: 3rem; }
+.tux-section__title {
+  margin: 0 !important;
+  font-size: 1.5rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.035em !important;
+  color: var(--tux-ink) !important;
+}
+.tux-section__say {
+  margin: 0.5rem 0 1.25rem !important;
+  font-size: 1rem !important;
+  line-height: 1.6 !important;
+  color: var(--tux-muted) !important;
+}
+
+.tux-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+/* A card is the dashboard's work surface: one soft edge and a hover wash. */
+.tux-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-height: 9.75rem;
+  padding: 1.125rem 1.125rem 1.25rem;
+  border-radius: 1rem;
+  background: var(--tux-paper);
+  box-shadow: var(--tux-edge);
+  color: var(--tux-ink) !important;
+  text-decoration: none !important;
+  transition: background-color 180ms var(--tux-ease);
+}
+.tux-card:hover { background: var(--tux-paper-2); }
+.tux-card__icon { width: 20px; height: 20px; color: var(--tux-ink); margin-bottom: 0.75rem; }
+.tux-card__icon svg { width: 20px; height: 20px; display: block; }
+.tux-card__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.tux-card__title svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--tux-muted);
+  transition: transform 200ms var(--tux-ease), color 160ms var(--tux-ease);
+}
+.tux-card:hover .tux-card__title svg { color: var(--tux-ink); transform: translate(2px, -2px); }
+.tux-card__say { font-size: 0.8125rem; line-height: 1.25rem; color: var(--tux-muted); }
+
+.tux-endpoint {
+  margin-top: auto;
+  padding-top: 0.625rem;
+  font: 500 0.75rem/1 var(--tux-mono);
+  color: var(--tux-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tux-endpoint b { color: var(--tux-green-ink); font-weight: 600; margin-right: 0.375rem; }
+
+@media (max-width: 1180px) {
+  .tux-top { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+}
+@media (max-width: 860px) {
+  .tux-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .tux-grid { grid-template-columns: minmax(0, 1fr); }
+  .tux-card { min-height: 0; }
+  .tux-switch button { padding: 0 0.6rem; font-size: 0.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tux-btn svg, .tux-card__title svg { transition: none; }
+}
