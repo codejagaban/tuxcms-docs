@@ -5,7 +5,7 @@ icon: "/icons/book-open.svg"
 description: Build your site with any framework and let TuxCMS hold the content.
 ---
 
-import { HiArrow, HiTerminal, HiWebhook, HiFlash, HiKey, HiClock, HiRefresh, HiView, HiImage, HiMail, HiAlert, HiGlobe, HiFiles, HiNews, HiWork, HiAlbum, HiDrafts, HiSearch, HiNext, HiAstro } from "/snippets/hugeicons.jsx";
+import { HiArrow, HiTerminal, HiWebhook, HiFlash, HiKey, HiClock, HiRefresh, HiView, HiImage, HiMail, HiAlert, HiGlobe, HiFiles, HiNews, HiWork, HiAlbum, HiDrafts, HiSearch, HiNext, HiAstro, HiNuxt } from "/snippets/hugeicons.jsx";
 
 export const samples = [
   {
@@ -103,10 +103,11 @@ export const Card = ({ href, icon, title, children, endpoint }) => (
 
   <section className="tux-section">
     <h2 className="tux-section__title">Build your site</h2>
-    <p className="tux-section__say">Setups for your framework, plus images and forms.</p>
+    <p className="tux-section__say">Setups for your framework. Any other works too: the API is plain JSON.</p>
     <div className="tux-grid">
       <Card href="/frameworks/nextjs" icon={<HiNext />} title="Next.js">App Router pages, refresh on publish and draft mode.</Card>
       <Card href="/frameworks/astro" icon={<HiAstro />} title="Astro">Static pages, rebuild on publish and a preview route.</Card>
+      <Card href="/frameworks/nuxt" icon={<HiNuxt />} title="Nuxt">Server routes, refresh on publish and a preview cookie.</Card>
       <Card href="/images" icon={<HiImage />} title="Images">Every picture comes with WebP sizes for responsive images.</Card>
       <Card href="/forms" icon={<HiMail />} title="Forms">Send enquiries, waitlist sign-ups and job applications to the inbox.</Card>
     </div>

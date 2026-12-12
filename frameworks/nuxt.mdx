@@ -1,0 +1,173 @@
+---
+title: Nuxt
+icon: "/icons/nuxt.svg"
+description: Build a Nuxt site on TuxCMS content, with refresh on publish and draft preview.
+---
+
+Read TuxCMS posts through Nuxt server routes, refresh them when an editor publishes, and preview drafts with a signed cookie.
+
+## Requirements
+
+- Nuxt 4 or later, rendered on a server. A site made with `nuxi generate` has no server routes: use a deploy hook for [Rebuild on publish](/rebuild-on-publish) instead.
+- A TuxCMS site, with its public key and a preview key. See [Keys](/keys).
+
+## Environment variables
+
+Declare the settings in `nuxt.config.ts`. Settings outside `public` exist only on the server, so the keys never reach the browser:
+
+```ts nuxt.config.ts
+export default defineNuxtConfig({
+  runtimeConfig: {
+    tuxcmsUrl: '',
+    tuxcmsKey: '',
+    tuxcmsPreviewKey: '',
+    rebuildSecret: '',
+  },
+});
+```
+
+Then set them in `.env`. Nuxt fills each setting from the variable with the `NUXT_` prefix:
+
+```bash .env
+NUXT_TUXCMS_URL=https://example.com
+NUXT_TUXCMS_KEY=tux_pub_...
+NUXT_TUXCMS_PREVIEW_KEY=tux_prv_...
+NUXT_REBUILD_SECRET=a-long-random-string
+```
+
+## Create a TuxCMS helper
+
+Keep every TuxCMS request in `server/utils/tuxcms.ts`. Nuxt imports files in `server/utils` into every server route for you:
+
+```ts server/utils/tuxcms.ts
+import type { H3Event } from 'h3';
+
+async function request(path: string, key: string) {
+  const { tuxcmsUrl } = useRuntimeConfig();
+  const res = await fetch(`${tuxcmsUrl}/api/v1${path}`, {
+    headers: { Authorization: `Bearer ${key}` },
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw createError({ statusCode: 502, statusMessage: `TuxCMS answered ${res.status} for ${path}` });
+  return (await res.json()).data;
+}
+
+export const tuxPublished = defineCachedFunction(
+  (path: string) => request(path, useRuntimeConfig().tuxcmsKey),
+  { name: 'tuxcms', maxAge: 60, getKey: (path: string) => path },
+);
+
+export const tuxDraft = (path: string) => request(path, useRuntimeConfig().tuxcmsPreviewKey);
+
+export async function tuxVerify(token: string) {
+  const { tuxcmsUrl, tuxcmsPreviewKey } = useRuntimeConfig();
+  const res = await fetch(
+    `${tuxcmsUrl}/api/v1/public/preview/verify?token=${encodeURIComponent(token)}`,
+    { headers: { Authorization: `Bearer ${tuxcmsPreviewKey}` } },
+  );
+  return res.ok ? (await res.json()).data : null;
+}
+
+export async function isPreviewing(event: H3Event) {
+  const token = getCookie(event, 'tux_preview');
+  return token ? Boolean(await tuxVerify(token)) : false;
+}
+```
+
+| Function | Description |
+| --- | --- |
+| `tuxPublished` | Reads published content with the public key and caches each answer for 60 seconds. A `404` returns `null`. |
+| `tuxDraft` | Reads drafts with the preview key. Drafts are never cached. |
+| `tuxVerify` | Checks a preview token with TuxCMS and returns the page it was made for, or `null`. |
+| `isPreviewing` | Checks the token in the `tux_preview` cookie on every request. See [Add draft preview](#add-draft-preview). |
+
+## Show a post
+
+Create a server route that returns one post. It reads the draft while an editor is previewing, and the published post otherwise:
+
+```ts server/api/posts/[slug].get.ts
+export default defineEventHandler(async (event) => {
+  const slug = encodeURIComponent(getRouterParam(event, 'slug') ?? '');
+  const post = (await isPreviewing(event))
+    ? await tuxDraft(`/public/preview/posts/${slug}`)
+    : await tuxPublished(`/public/posts/${slug}`);
+  if (!post) throw createError({ statusCode: 404, statusMessage: 'Post not found' });
+  return post;
+});
+```
+
+Then create the page. `useFetch` calls the route during server rendering and passes the editor's cookies along, so preview works on the first load too:
+
+```vue app/pages/blog/[slug].vue
+<script setup lang="ts">
+const route = useRoute();
+const { data: post } = await useFetch(`/api/posts/${route.params.slug}`);
+if (!post.value) throw createError({ statusCode: 404, statusMessage: 'Post not found', fatal: true });
+</script>
+
+<template>
+  <article>
+    <h1>{{ post.title }}</h1>
+    <div v-html="post.body" />
+  </article>
+</template>
+```
+
+`post.body` is the post as HTML. TuxCMS cleans what editors write before saving it.
+
+## Refresh on publish
+
+`tuxPublished` keeps answers for 60 seconds. To show a change as soon as an editor clicks **Publish**, add a route that clears that cache and point a TuxCMS webhook at it:
+
+```ts server/api/rebuild.post.ts
+export default defineEventHandler(async (event) => {
+  if (getQuery(event).secret !== useRuntimeConfig(event).rebuildSecret) {
+    throw createError({ statusCode: 401, statusMessage: 'Not allowed' });
+  }
+  await useStorage('cache').clear();
+  return { ok: true };
+});
+```
+
+**Note:** The cache lives in memory by default, one copy per server. On a serverless host, set a shared [storage driver](https://nitro.build/guide/storage) for `cache`, such as Redis, so one call clears it everywhere.
+
+Add the webhook in TuxCMS:
+
+1. In the dashboard, click **API & webhooks**, then the **Webhooks** tab.
+2. Click **Add webhook**.
+3. Enter a **Name**, such as `Nuxt`, and this **Address to call**:
+
+   ```text
+   https://acme.com/api/rebuild?secret=a-long-random-string
+   ```
+
+4. Click **Add webhook**, then **Test**.
+
+## Add draft preview
+
+Add your site under **Your sites** in the dashboard. See [Draft preview](/draft-preview#add-your-sites).
+
+Then create `server/api/draft.get.ts`, the route that **Preview on site** opens. It checks the `token` with TuxCMS, keeps it in an `httpOnly` cookie for the hour it lasts, and redirects to `data.path`, the page TuxCMS made the token for:
+
+```ts server/api/draft.get.ts
+export default defineEventHandler(async (event) => {
+  const token = String(getQuery(event).token ?? '');
+  const data = await tuxVerify(token);
+  if (!data) throw createError({ statusCode: 403, statusMessage: 'This preview link is not valid.' });
+
+  setCookie(event, 'tux_preview', token, {
+    path: '/', httpOnly: true, secure: true, sameSite: 'lax', maxAge: 3600,
+  });
+  return sendRedirect(event, data.path, 307);
+});
+```
+
+`isPreviewing` checks the token again on every request, so a copied cookie stops working when the token runs out.
+
+**Tip:** To let editors leave preview, add a route that calls `deleteCookie(event, 'tux_preview')` and redirects home.
+
+## Related
+
+- [`GET /pages/tree`](/api-reference/pages/list-every-page): list every page and render each section by its `type`.
+- [Images](/images): serve the right size with a `srcset`.
+- [Forms](/forms): send your contact form into TuxCMS.

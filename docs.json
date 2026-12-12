@@ -50,7 +50,8 @@
             "group": "Frameworks",
             "pages": [
               "frameworks/nextjs",
-              "frameworks/astro"
+              "frameworks/astro",
+              "frameworks/nuxt"
             ]
           }
         ],
