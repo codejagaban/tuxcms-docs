@@ -1,75 +1,50 @@
 ---
-title: Rebuild on publish
+title: Rebuild your site when editors publish
+sidebarTitle: Rebuild on publish
 icon: "/icons/refresh.svg"
-description: Start a new build of your site every time an editor publishes in TuxCMS.
+description: Start a new build of your site, or clear its cache, each time an editor publishes.
 ---
 
 import { Dash, SiteAddress } from "/snippets/dashboard.jsx";
 
-A webhook calls an address of your choice every time an editor clicks **Publish** in TuxCMS. Use it to start a new build of your site, or to clear its cache.
+This guide shows you how to make TuxCMS call your site every time an editor clicks **Publish**, so the site shows the change straight away.
 
-## Requirements
-
-- A site that reads its content from TuxCMS and is built ahead of time.
-- A deploy hook from your host, or a route on your site that clears its cache.
-- An admin account on the TuxCMS site.
+You need an admin account on the TuxCMS site, and either a deploy hook from your host or a route on your site that clears its cache.
 
 ## Add a webhook
 
-1. In your host, make a deploy hook and copy its address. On Vercel, it's under **Settings** > **Git** > **Deploy Hooks** ([Vercel's guide](https://vercel.com/docs/deploy-hooks)). On Netlify, it's under **Site configuration** > **Build & deploy** > **Build hooks** ([Netlify's guide](https://docs.netlify.com/build/configure-builds/build-hooks/)).
+1. Get the address TuxCMS should call:
+   - To rebuild the whole site, make a deploy hook in your host and copy its address. On Vercel, it's under **Settings** > **Git** > **Deploy Hooks** ([Vercel's guide](https://vercel.com/docs/deploy-hooks)). On Netlify, it's under **Site configuration** > **Build & deploy** > **Build hooks** ([Netlify's guide](https://docs.netlify.com/build/configure-builds/build-hooks/)).
+   - To clear a cache instead, use the address of a route on your site, with a secret in it. See [Protect your own route](#protect-your-own-route).
 2. Open <Dash to="/dashboard/api#webhooks">Webhooks</Dash> in your dashboard.
 3. Click **Add webhook**.
-4. Enter a **Name**, such as `Vercel`, and paste the hook into **Address to call**.
+4. Enter a **Name**, such as `Vercel`, and paste the address into **Address to call**.
 5. Click **Add webhook**.
-6. Click **Test**. TuxCMS sends a test call and shows whether it was answered.
+6. Click **Test**. The dashboard shows whether your site answered.
 
-Add as many webhooks as you need, for example one for the live site and one for a staging copy.
+To rebuild a staging copy too, add a second webhook with its address.
 
-## Request body
+## Call it only for some changes
 
-On every Publish, TuxCMS sends a `POST` to all webhooks at the same time and waits up to 8 seconds for each:
-
-```json
-{
-  "event": "publish",
-  "site": "https://example.com",
-  "published_at": "2026-12-11T10:00:00+00:00",
-  "changed": ["posts"]
-}
-```
-
-| Field | Description |
-| --- | --- |
-| `event` | `publish`, or `test` when sent by the **Test** button. |
-| `site` | The TuxCMS site that published. |
-| `published_at` | When it published, in ISO 8601. |
-| `changed` | What was edited since the last publish: `pages` (which includes the menu), `posts`, `jobs`, and `site` (settings and media). |
-
-A deploy hook ignores the body. A route of your own can use `changed` to clear only what changed.
-
-## Limit a webhook to some changes
-
-A webhook can skip changes your site does not show, such as edits to the About page on a separate blog.
+If your site shows only part of the content, such as just the blog, skip the publishes it doesn't need.
 
 1. On <Dash to="/dashboard/api#webhooks">Webhooks</Dash>, click **Edit** on the webhook.
-2. Under **Call it when these change**, select only what the site shows: **Pages and the menu**, **Blog posts** or **Jobs**.
+2. Under **Call it when these change**, select what the site shows: **Pages and the menu**, **Blog posts** or **Jobs**.
 3. Click **Save**.
 
-The webhook is then called only when one of those changed, when site settings or media changed, or when TuxCMS couldn't tell what changed.
+## Protect your own route
 
-## Verify the caller
-
-Anyone who finds the address of a route of your own can call it. Put a secret in the address:
+If the webhook calls a route on your own site, anyone who finds its address can call it. Put a secret in the address:
 
 ```text
 https://acme.com/api/rebuild?secret=a-long-random-string
 ```
 
-Compare `secret` with the value in your environment before doing anything else. Addresses are stored encrypted, and the dashboard shows them only cut short.
+In the route, compare `secret` with the value in your environment, and stop with `401` if they differ. See the routes for [Next.js](/frameworks/nextjs#refresh-on-publish), [Nuxt](/frameworks/nuxt) and [SvelteKit](/frameworks/sveltekit).
 
-**Note:** Only `https` addresses on the public internet are allowed, and redirects aren't followed. A webhook that fails never stops the publish: the Publish message names the webhook that failed.
+To clear only what changed, read `changed` from the request body. See [Webhook requests](/reference/webhooks).
 
 ## Related
 
-- [Next.js](/frameworks/nextjs#refresh-on-publish): clear the cache on publish without a full build.
-- [Caching and limits](/caching): cache responses between builds.
+- [Webhook requests](/reference/webhooks): the body TuxCMS sends, and the rules for addresses.
+- [Limits and caching](/reference/limits): how long answers may be kept between publishes.

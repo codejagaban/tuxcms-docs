@@ -1,52 +1,52 @@
 ---
-title: Keys
+title: Get and replace your API keys
+sidebarTitle: Keys
 icon: "/icons/key.svg"
-description: TuxCMS has two API keys. The public key reads published content. The preview key also reads drafts.
+description: Copy the public key, make a preview key, and replace a key that leaked.
 ---
 
 import { Dash, SiteAddress } from "/snippets/dashboard.jsx";
 
-## Get your keys
-
-Your keys are on the <Dash to="/dashboard/api#keys">API keys</Dash> screen of your dashboard. To find it yourself, click **API & webhooks** in the sidebar. You need permission to manage settings to see it.
+This guide shows you how to get the keys your site sends with each request, and how to replace one. Your keys are on the <Dash to="/dashboard/api#keys">API keys</Dash> screen of your dashboard. To find it yourself, click **API & webhooks** in the sidebar. You need permission to manage settings to see it.
 
 <SiteAddress />
 
-1. Under **Public key**, click **Copy**.
-2. To read drafts as well, click **Make preview key** under **Preview key**, then **Copy**. The preview key is shown only once, so copy it straight away.
+## Copy the public key
 
-## Send a key with each request
+Use the public key for everything your site shows to visitors.
 
-Add the key to the `Authorization` header as a bearer token:
+1. Open <Dash to="/dashboard/api#keys">API keys</Dash>.
+2. Under **Public key**, click **Copy**.
+3. Save it in your site's environment, for example as `TUXCMS_KEY`.
+
+Send it with each request to a `/public` endpoint:
 
 ```bash
 curl https://example.com/api/v1/public/posts \
   -H "Authorization: Bearer tux_pub_..."
 ```
 
-A request to a `/public` endpoint without a valid key returns `401`.
+## Make a preview key
 
-## Which key to use
+If you want editors to [preview drafts on your site](/draft-preview), make a preview key too.
 
-| Key | Starts with | Reads | Where to keep it |
-| --- | --- | --- | --- |
-| Public key | `tux_pub_` | Published content | Anywhere, including browser code |
-| Preview key | `tux_prv_` | Published content and drafts | Your site's server only |
-
-Use the public key for everything your site shows to visitors. Use the preview key only for [draft preview](/draft-preview). The public key returns `403` on the draft preview endpoints.
+1. On <Dash to="/dashboard/api#keys">API keys</Dash>, under **Preview key**, click **Make preview key**.
+2. Click **Copy**. The key is shown only once, so copy it straight away.
+3. Save it on your site's server, for example as `TUXCMS_PREVIEW_KEY`.
 
 <Warning icon="/icons/alert.svg">
-  Never put the preview key in browser code. Anyone who has it can read your drafts. Store it on your server, for example as `TUXCMS_PREVIEW_KEY`.
+  Never put the preview key in browser code. Anyone who has it can read your drafts.
 </Warning>
 
 ## Replace the preview key
 
-On <Dash to="/dashboard/api#keys">API keys</Dash>, click **Replace key** under **Preview key**. The old key stops working immediately, so update `TUXCMS_PREVIEW_KEY` on your site's server straight away.
+If the preview key leaked, or you lost it:
 
-## Endpoints that need no key
+1. On <Dash to="/dashboard/api#keys">API keys</Dash>, click **Replace key** under **Preview key**.
+2. Copy the new key.
+3. Update `TUXCMS_PREVIEW_KEY` on your site's server straight away. The old key has already stopped working.
 
-These endpoints work without a key:
+## Related
 
-- [Pages](/api-reference/pages/get-a-page-by-its-path)
-- [Search](/api-reference/search/search)
-- [Forms](/forms)
+- [Authentication](/reference/authentication): which key each endpoint takes, and what `401` and `403` mean.
+- [About TuxCMS and your site](/explanation/how-it-fits#why-there-are-two-keys): why there are two keys.

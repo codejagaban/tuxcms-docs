@@ -1,25 +1,15 @@
 ---
-title: Images
+title: Serve responsive images
+sidebarTitle: Images
 icon: "/icons/image.svg"
-description: Every picture comes with WebP copies, so you can serve the right size.
+description: Use the WebP sizes TuxCMS makes for every picture, so each screen loads the right one.
 ---
 
-A post's cover, the site's logo and every uploaded file come as an image object:
-
-```json
-{
-  "url": "https://example.com/storage/12/room.jpg",
-  "alt": "The sitting room",
-  "sizes": [
-    { "url": "https://example.com/storage/12/conversions/room-w480.webp", "width": 480 },
-    { "url": "https://example.com/storage/12/conversions/room-w960.webp", "width": 960 }
-  ]
-}
-```
-
-`sizes` lists WebP copies, narrowest first. It is empty for GIFs, SVGs and pictures from other sites. `alt` may be `null`.
+This guide shows you how to serve each TuxCMS picture at the right size with a `srcset`. Every upload comes with WebP copies at several widths, listed in its [image object](/reference/images).
 
 ## Build a srcset
+
+Turn an image object into an `<img>` that lets the browser pick a size:
 
 ```jsx
 function Picture({ image, sizes = '100vw' }) {
@@ -37,13 +27,20 @@ function Picture({ image, sizes = '100vw' }) {
 }
 ```
 
-## Pictures inside page content
+Pass a `sizes` that matches your layout, such as `(min-width: 768px) 50vw, 100vw` for a picture that fills half the page on wide screens. GIFs and SVGs have no copies, so they fall back to `src`.
 
-Page sections and post bodies refer to uploads by address, such as `/storage/12/room.jpg`. To get the sizes for one, look it up:
+## Find the sizes of a picture inside content
+
+Page sections and post bodies name uploads by address only, such as `/storage/12/room.jpg`. Look one up to get its image object:
 
 ```bash
 curl "https://example.com/api/v1/public/media?url=/storage/12/room.jpg" \
   -H "Authorization: Bearer tux_pub_..."
 ```
 
-Anything that is not an upload on the site answers `404`.
+Then pass the object to `Picture`. A `404` means the address is not an upload on the site; show it with a plain `<img>`.
+
+## Related
+
+- [Image object](/reference/images): every field.
+- [`GET /public/media`](/api-reference/media/find-a-file-by-its-address): the lookup endpoint.

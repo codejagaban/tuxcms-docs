@@ -1,27 +1,15 @@
 ---
-title: Draft preview
+title: Preview drafts on your site
+sidebarTitle: Draft preview
 icon: "/icons/view.svg"
-description: Let editors see a TuxCMS draft on your own site before they publish it.
+description: Add a Preview on site button that opens a TuxCMS draft on your own site.
 ---
 
 import { Dash, SiteAddress } from "/snippets/dashboard.jsx";
 
-Draft preview opens an unpublished page or post on your own site, rendered by your own code. Once it is set up, the page and post editors in TuxCMS show a **Preview on site** button.
+This guide shows you how to let editors open a draft on your own site before they publish it. When you're done, the page and post editors in TuxCMS show a **Preview on site** button.
 
-## Requirements
-
-- A site that reads its content from TuxCMS. See the [Quickstart](/quickstart).
-- An admin account on the TuxCMS site.
-- Server-side code that runs when a page is opened, such as a Next.js route handler or an Astro endpoint.
-
-## How it works
-
-Drafts never reach your public pages. Each preview goes through a signed handshake:
-
-1. An editor clicks **Preview on site**. If you added several sites, they pick one.
-2. TuxCMS opens `https://your-site/api/draft?path=/about&token=...`. The token is signed, names the path, and works for one hour.
-3. Your `/api/draft` route checks the token with TuxCMS, switches on draft mode, and sends the editor to the path.
-4. While draft mode is on, your pages read from the preview endpoints instead of the public ones.
+You need an admin account on the TuxCMS site, and a site that reads its content from TuxCMS with server-side code, such as a Next.js route handler or an Astro endpoint. To learn why previews work this way, see [Why previews need a signed token](/explanation/how-it-fits#why-previews-need-a-signed-token).
 
 ## Make a preview key
 
@@ -48,6 +36,8 @@ TUXCMS_PREVIEW_KEY=tux_prv_...
 3. Click **Save**.
 
 ## Add the /api/draft route
+
+**Preview on site** opens `https://your-site/api/draft?path=/about&token=...`. Add a route at `/api/draft` that checks the token, switches on draft mode and sends the editor to the page.
 
 Before anything else, the route sends the `token` from the address to [`GET /public/preview/verify`](/api-reference/draft-preview/check-a-preview-token) with the preview key:
 
@@ -83,5 +73,6 @@ The responses have the same shape, so your templates stay the same. A previewed 
 
 ## Related
 
+- [Authentication](/reference/authentication): the preview key and the endpoints it reads.
 - [Next.js](/frameworks/nextjs#add-draft-preview): draft mode in the App Router.
 - [Astro](/frameworks/astro#add-draft-preview): preview with on-demand rendering.
