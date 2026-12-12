@@ -86,40 +86,45 @@ export const Card = ({ href, icon, title, children, endpoint }) => (
   </section>
 
   <section className="tux-section">
-    <h2 className="tux-section__title">Get started</h2>
-    <p className="tux-section__say">Copy a key, make your first request, and know what comes back.</p>
+    <h2 className="tux-section__title">Start here</h2>
+    <p className="tux-section__say">Build your first page from TuxCMS content, then see how the parts fit.</p>
     <div className="tux-grid">
-      <Card href="/quickstart" icon={<HiFlash />} title="Quickstart">Fetch your published blog posts as JSON in a few minutes.</Card>
-      <Card href="/keys" icon={<HiKey />} title="Keys">The public key reads what is published. The preview key reads drafts.</Card>
-      <Card href="/errors" icon={<HiAlert />} title="Answers and errors">The shape of every response, and what each error code means.</Card>
+      <Card href="/quickstart" icon={<HiFlash />} title="Quickstart">A ten-minute tutorial: list your blog posts on a page you build.</Card>
+      <Card href="/explanation/how-it-fits" icon={<HiGlobe />} title="How it fits together">Why there are two keys, webhooks, a minute of caching and signed previews.</Card>
     </div>
   </section>
 
   <section className="tux-section">
-    <h2 className="tux-section__title">Keep your site current</h2>
-    <p className="tux-section__say">Rebuild when editors publish, show them drafts, and cache what you can.</p>
-    <div className="tux-grid">
-      <Card href="/rebuild-on-publish" icon={<HiRefresh />} title="Rebuild on publish">Call a deploy hook or your own route every time an editor publishes.</Card>
-      <Card href="/draft-preview" icon={<HiView />} title="Draft preview">Let editors see a draft on your real site before it goes live.</Card>
-      <Card href="/caching" icon={<HiClock />} title="Caching and limits">How long responses are cached, and how many requests you can make.</Card>
-    </div>
-  </section>
-
-  <section className="tux-section">
-    <h2 className="tux-section__title">Build your site</h2>
-    <p className="tux-section__say">Setups for your framework. Any other works too: the API is plain JSON.</p>
+    <h2 className="tux-section__title">How-to guides</h2>
+    <p className="tux-section__say">Steps for one job each. Any framework works: the API is plain JSON.</p>
     <div className="tux-grid">
       <Card href="/frameworks/nextjs" icon={<HiNext />} title="Next.js">App Router pages, refresh on publish and draft mode.</Card>
       <Card href="/frameworks/astro" icon={<HiAstro />} title="Astro">Static pages, rebuild on publish and a preview route.</Card>
       <Card href="/frameworks/nuxt" icon={<HiNuxt />} title="Nuxt">Server routes, refresh on publish and a preview cookie.</Card>
       <Card href="/frameworks/sveltekit" icon={<HiSvelte />} title="SvelteKit">Server load functions, refresh on publish and a preview cookie.</Card>
-      <Card href="/images" icon={<HiImage />} title="Images">Every picture comes with WebP sizes for responsive images.</Card>
-      <Card href="/forms" icon={<HiMail />} title="Forms">Send enquiries, waitlist sign-ups and job applications to the inbox.</Card>
+      <Card href="/keys" icon={<HiKey />} title="Keys">Copy the public key, make a preview key, replace one that leaked.</Card>
+      <Card href="/rebuild-on-publish" icon={<HiRefresh />} title="Rebuild on publish">Call a deploy hook or your own route each time an editor publishes.</Card>
+      <Card href="/draft-preview" icon={<HiView />} title="Draft preview">Let editors open a draft on your site before it goes live.</Card>
+      <Card href="/images" icon={<HiImage />} title="Images">Serve each picture at the right size with a srcset.</Card>
+      <Card href="/forms" icon={<HiMail />} title="Forms">Send your contact form into the TuxCMS inbox.</Card>
     </div>
   </section>
 
   <section className="tux-section">
-    <h2 className="tux-section__title">API reference</h2>
+    <h2 className="tux-section__title">Reference</h2>
+    <p className="tux-section__say">The facts to look up while you work.</p>
+    <div className="tux-grid">
+      <Card href="/reference/authentication" icon={<HiKey />} title="Authentication">Which key each endpoint takes.</Card>
+      <Card href="/reference/responses" icon={<HiAlert />} title="Responses and errors">The shape of every response, and each status code.</Card>
+      <Card href="/reference/limits" icon={<HiClock />} title="Limits and caching">Rate limits, cache headers and ETags.</Card>
+      <Card href="/reference/webhooks" icon={<HiWebhook />} title="Webhook requests">What TuxCMS sends when an editor publishes.</Card>
+      <Card href="/reference/images" icon={<HiImage />} title="Image object">The fields of every picture.</Card>
+      <Card href="/reference/forms" icon={<HiMail />} title="Form fields">Every field, and the spam rules.</Card>
+    </div>
+  </section>
+
+  <section className="tux-section">
+    <h2 className="tux-section__title">Endpoints</h2>
     <p className="tux-section__say">Every endpoint, with its parameters, responses and a playground to try it.</p>
     <div className="tux-grid">
       <Card href="/api-reference/site/get-the-site" icon={<HiGlobe />} title="Site" endpoint="/public/site">Name, menu, contact details and links in one call.</Card>

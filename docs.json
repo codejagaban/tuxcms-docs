@@ -28,31 +28,36 @@
         "tab": "Guides",
         "groups": [
           {
-            "group": "Get started",
+            "group": "Start here",
             "pages": [
               "index",
-              "quickstart"
+              "quickstart",
+              "explanation/how-it-fits"
             ]
           },
           {
-            "group": "Guides",
-            "pages": [
-              "keys",
-              "caching",
-              "rebuild-on-publish",
-              "draft-preview",
-              "images",
-              "forms",
-              "errors"
-            ]
-          },
-          {
-            "group": "Frameworks",
+            "group": "How-to guides",
             "pages": [
               "frameworks/nextjs",
               "frameworks/astro",
               "frameworks/nuxt",
-              "frameworks/sveltekit"
+              "frameworks/sveltekit",
+              "keys",
+              "rebuild-on-publish",
+              "draft-preview",
+              "images",
+              "forms"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "reference/authentication",
+              "reference/responses",
+              "reference/limits",
+              "reference/webhooks",
+              "reference/images",
+              "reference/forms"
             ]
           }
         ],
@@ -78,5 +83,15 @@
     "codeblocks": {
       "theme": "css-variables"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/caching",
+      "destination": "/reference/limits"
+    },
+    {
+      "source": "/errors",
+      "destination": "/reference/responses"
+    }
+  ]
 }
