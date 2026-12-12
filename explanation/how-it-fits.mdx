@@ -1,0 +1,46 @@
+---
+title: About TuxCMS and your site
+sidebarTitle: How it fits together
+icon: "/icons/connect.svg"
+description: Why the API is shaped the way it is, and what each part is for.
+---
+
+TuxCMS was made to publish a whole website as static files from its own dashboard. The API lets a site built in another framework read the same content. Most of its design follows from one aim: editors work in TuxCMS exactly as they always do, and nothing they have not published ever reaches the public.
+
+## Why there are two keys
+
+Content that is published is already public: anyone can read it on the site. The key that reads it can therefore sit in browser code or in a public repository, and losing it costs nothing more than some requests. That is the public key.
+
+Drafts are different. An unfinished page or a post that is not meant to be seen yet should never leave TuxCMS by accident. So drafts need a separate key, shown only once, that lives only on your site's server. Keeping the two apart means a mistake with the everyday key can never expose a draft.
+
+Some endpoints need no key at all. The page endpoints, search and the forms serve TuxCMS's own static site, which has no secrets to send, so they stay open.
+
+## Why publishing calls a webhook
+
+TuxCMS knows the moment content changes, because an editor pressed Publish. Your site does not. It could ask TuxCMS every few seconds, but almost every answer would be "nothing new". A webhook turns this around: TuxCMS tells your site once, at the right time, and your site rebuilds or clears its cache.
+
+The body says what changed (`pages`, `posts`, `jobs` or `site`), so a site that shows only a blog can skip a rebuild when someone edits the About page. A failed webhook never blocks a publish, because the TuxCMS site itself must always go live.
+
+## Why responses are cached for a minute
+
+Most sites read the same content over and over: the menu on every page, the latest posts on the homepage. Letting each answer be kept for 60 seconds, with an `ETag` to check whether it changed, removes most of that load while keeping content no more than a minute old. When a minute is too long, the publish webhook clears the cache at once.
+
+Drafts are never cached. An editor previewing a draft expects to see the change they just saved.
+
+## Why previews need a signed token
+
+A preview has to prove two things: that the person asking is an editor, and which page they asked for. TuxCMS cannot set a cookie on your site, and your site cannot check a TuxCMS login. So the **Preview on site** button carries a token that TuxCMS signs, names one path, and lets expire after an hour.
+
+Your site checks the token with TuxCMS before showing anything, then sends the editor to the path the token names rather than the one in the address. A link that was copied, changed or made up fails the check, and the route cannot be used to send people elsewhere.
+
+## Why forms use a token and a hidden field
+
+A CAPTCHA asks every real visitor to prove themselves. TuxCMS instead looks for what bots do and people do not. Bots send a form the instant a page loads, or without loading it, so a form must carry a token fetched when the page opened, and must arrive at least three seconds later. Bots fill in every field they find, so a hidden `website` field must stay empty.
+
+A message that fails either check is held, not deleted, with the reason kept beside it. It still answers `201`, so a bot learns nothing about what gave it away, and an editor can release a real message that was caught.
+
+## Related
+
+- [Authentication](/reference/authentication): which key each endpoint takes.
+- [Webhook requests](/reference/webhooks): the body and the rules.
+- [Preview drafts on your site](/draft-preview): set up the token check.
