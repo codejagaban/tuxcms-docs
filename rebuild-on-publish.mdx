@@ -4,6 +4,8 @@ icon: "/icons/refresh.svg"
 description: Start a new build of your site every time an editor publishes in TuxCMS.
 ---
 
+import { Dash, SiteAddress } from "/snippets/dashboard.jsx";
+
 A webhook calls an address of your choice every time an editor clicks **Publish** in TuxCMS. Use it to start a new build of your site, or to clear its cache.
 
 ## Requirements
@@ -14,8 +16,8 @@ A webhook calls an address of your choice every time an editor clicks **Publish*
 
 ## Add a webhook
 
-1. In your host, make a deploy hook and copy its address. On Vercel, it's under **Settings** > **Git** > **Deploy Hooks**. On Netlify, it's under **Site configuration** > **Build & deploy** > **Build hooks**.
-2. In the TuxCMS dashboard, click **API & webhooks**, then the **Webhooks** tab.
+1. In your host, make a deploy hook and copy its address. On Vercel, it's under **Settings** > **Git** > **Deploy Hooks** ([Vercel's guide](https://vercel.com/docs/deploy-hooks)). On Netlify, it's under **Site configuration** > **Build & deploy** > **Build hooks** ([Netlify's guide](https://docs.netlify.com/build/configure-builds/build-hooks/)).
+2. Open <Dash to="/dashboard/api#webhooks">Webhooks</Dash> in your dashboard.
 3. Click **Add webhook**.
 4. Enter a **Name**, such as `Vercel`, and paste the hook into **Address to call**.
 5. Click **Add webhook**.
@@ -49,7 +51,7 @@ A deploy hook ignores the body. A route of your own can use `changed` to clear o
 
 A webhook can skip changes your site does not show, such as edits to the About page on a separate blog.
 
-1. Click **Edit** on the webhook.
+1. On <Dash to="/dashboard/api#webhooks">Webhooks</Dash>, click **Edit** on the webhook.
 2. Under **Call it when these change**, select only what the site shows: **Pages and the menu**, **Blog posts** or **Jobs**.
 3. Click **Save**.
 

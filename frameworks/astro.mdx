@@ -4,6 +4,8 @@ icon: "/icons/astro.svg"
 description: Build an Astro site from TuxCMS content, rebuild on publish, and preview drafts.
 ---
 
+import { Dash, SiteAddress } from "/snippets/dashboard.jsx";
+
 Build every TuxCMS page and post into a static Astro site, rebuild it when an editor publishes, and preview drafts with on-demand rendering.
 
 ## Requirements
@@ -99,8 +101,8 @@ Each visible `section` renders in order. Its `type`, such as `hero` or `faq`, se
 
 A static site shows a change only after its next build. Add a webhook so TuxCMS starts that build:
 
-1. In your host, make a deploy hook and copy its address.
-2. In the TuxCMS dashboard, click **API & webhooks**, then the **Webhooks** tab.
+1. In your host, make a deploy hook and copy its address. See the guides for [Vercel](https://vercel.com/docs/deploy-hooks) and [Netlify](https://docs.netlify.com/build/configure-builds/build-hooks/).
+2. Open <Dash to="/dashboard/api#webhooks">Webhooks</Dash> in your dashboard.
 3. Click **Add webhook**, enter a **Name** and paste the hook into **Address to call**.
 4. Click **Add webhook**, then **Test**.
 
@@ -108,7 +110,7 @@ See [Rebuild on publish](/rebuild-on-publish) to limit it to the changes your si
 
 ## Add draft preview
 
-Preview reads a draft when the editor opens it, not at build time, so it needs [on-demand rendering](https://docs.astro.build/en/guides/on-demand-rendering/) and an adapter for your host. Make a preview key, add your site under **Your sites**, and save the key in your server environment as `TUXCMS_PREVIEW_KEY`. See [Draft preview](/draft-preview).
+Preview reads a draft when the editor opens it, not at build time, so it needs [on-demand rendering](https://docs.astro.build/en/guides/on-demand-rendering/) and an adapter for your host. Make a preview key, add your site under **Your sites** on <Dash to="/dashboard/api#keys">API keys</Dash>, and save the key in your server environment as `TUXCMS_PREVIEW_KEY`. See [Draft preview](/draft-preview).
 
 Create `src/pages/api/draft.ts`, the route that **Preview on site** opens. It renders on demand with `prerender = false`, checks the `token` with TuxCMS, keeps it in an `httpOnly` cookie for the hour it lasts, and redirects to `/preview` plus the page's path:
 

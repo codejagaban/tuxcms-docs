@@ -4,7 +4,9 @@ icon: "/icons/mail.svg"
 description: Send enquiries, waitlist sign-ups and job applications from your site into TuxCMS.
 ---
 
-The form endpoints take submissions from your own site. Messages land in **Enquiries** in the dashboard, unread until someone opens them, and are emailed to the site.
+import { Dash, SiteAddress } from "/snippets/dashboard.jsx";
+
+The form endpoints take submissions from your own site. Messages land in <Dash to="/dashboard/enquiries">Enquiries</Dash> in the dashboard, unread until someone opens them, and are emailed to the site.
 
 The forms need no key: they are open, like a TuxCMS site's own pages.
 
@@ -61,7 +63,7 @@ if (res.status === 422) {
 | `consent` | Required. Must be `true`. |
 | `form_token` | The token from [Get a form token](#get-a-form-token). |
 | `website` | Leave empty. Add it to your form as a hidden input. If a bot fills it in, the message is held as spam. |
-| Any other field | Kept as a detail and shown in the dashboard under its name, such as `service` as **Service**. |
+| Any other field | Kept as a detail and shown in <Dash to="/dashboard/enquiries">Enquiries</Dash> under its name, such as `service` as **Service**. |
 
 ## Response
 
@@ -74,7 +76,7 @@ A `422` returns `errors`, which lists what is wrong with each field, ready to sh
 }
 ```
 
-**Note:** A message held as spam gets the same `201`, so bots learn nothing. It's kept in the dashboard under **Held as spam**, and not emailed. An editor can click **Not spam, send it** to deliver it.
+**Note:** A message held as spam gets the same `201`, so bots learn nothing. It's kept in the dashboard under <Dash to="/dashboard/enquiries?held">Held as spam</Dash>, and not emailed. An editor can click **Not spam, send it** to deliver it.
 
 ## Plain HTML forms
 

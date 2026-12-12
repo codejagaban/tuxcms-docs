@@ -4,15 +4,13 @@ icon: "/icons/key.svg"
 description: TuxCMS has two API keys. The public key reads published content. The preview key also reads drafts.
 ---
 
+import { Dash, SiteAddress } from "/snippets/dashboard.jsx";
+
 ## Get your keys
 
-Your keys are in your site's dashboard, at `/admin/dashboard/api#keys`. For a site at `https://example.com`, open:
+Your keys are on the <Dash to="/dashboard/api#keys">API keys</Dash> screen of your dashboard. To find it yourself, click **API & webhooks** in the sidebar. You need permission to manage settings to see it.
 
-```text
-https://example.com/admin/dashboard/api#keys
-```
-
-You can also click **API & webhooks** in the sidebar, then the **API keys** tab. You need permission to manage settings to see it.
+<SiteAddress />
 
 1. Under **Public key**, click **Copy**.
 2. To read drafts as well, click **Make preview key** under **Preview key**, then **Copy**. The preview key is shown only once, so copy it straight away.
@@ -43,7 +41,7 @@ Use the public key for everything your site shows to visitors. Use the preview k
 
 ## Replace the preview key
 
-Click **Replace key** under **Preview key**. The old key stops working immediately, so update `TUXCMS_PREVIEW_KEY` on your site's server straight away.
+On <Dash to="/dashboard/api#keys">API keys</Dash>, click **Replace key** under **Preview key**. The old key stops working immediately, so update `TUXCMS_PREVIEW_KEY` on your site's server straight away.
 
 ## Endpoints that need no key
 

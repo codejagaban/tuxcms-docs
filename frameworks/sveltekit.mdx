@@ -4,6 +4,8 @@ icon: "/icons/svelte.svg"
 description: Build a SvelteKit site on TuxCMS content, with refresh on publish and draft preview.
 ---
 
+import { Dash, SiteAddress } from "/snippets/dashboard.jsx";
+
 Read TuxCMS posts in SvelteKit server load functions, refresh them when an editor publishes, and preview drafts with a signed cookie.
 
 ## Requirements
@@ -130,7 +132,7 @@ export const POST: RequestHandler = ({ url }) => {
 
 Add the webhook in TuxCMS:
 
-1. In the dashboard, click **API & webhooks**, then the **Webhooks** tab.
+1. Open <Dash to="/dashboard/api#webhooks">Webhooks</Dash> in your dashboard.
 2. Click **Add webhook**.
 3. Enter a **Name**, such as `SvelteKit`, and this **Address to call**:
 
@@ -142,7 +144,7 @@ Add the webhook in TuxCMS:
 
 ## Add draft preview
 
-Add your site under **Your sites** in the dashboard. See [Draft preview](/draft-preview#add-your-sites).
+Add your site under **Your sites** on <Dash to="/dashboard/api#keys">API keys</Dash>. See [Draft preview](/draft-preview#add-your-sites).
 
 Then create `src/routes/api/draft/+server.ts`, the route that **Preview on site** opens. It checks the `token` with TuxCMS, keeps it in an `httpOnly` cookie for the hour it lasts, and redirects to `data.path`, the page TuxCMS made the token for:
 

@@ -4,6 +4,8 @@ icon: "/icons/view.svg"
 description: Let editors see a TuxCMS draft on your own site before they publish it.
 ---
 
+import { Dash, SiteAddress } from "/snippets/dashboard.jsx";
+
 Draft preview opens an unpublished page or post on your own site, rendered by your own code. Once it is set up, the page and post editors in TuxCMS show a **Preview on site** button.
 
 ## Requirements
@@ -25,8 +27,8 @@ Drafts never reach your public pages. Each preview goes through a signed handsha
 
 The preview endpoints read drafts and need their own key. Only your server holds it.
 
-1. In the TuxCMS dashboard, click **API & webhooks**.
-2. Under **API keys**, find **Preview key** and click **Make preview key**.
+1. Open <Dash to="/dashboard/api#keys">API keys</Dash> in your dashboard.
+2. Under **Preview key**, click **Make preview key**.
 3. Click **Copy**. The key is shown only once.
 
 Save it in your site's server environment:
@@ -35,13 +37,13 @@ Save it in your site's server environment:
 TUXCMS_PREVIEW_KEY=tux_prv_...
 ```
 
-**Note:** Never put the preview key in browser code. Anyone who has it can read every unpublished draft. If it leaks, click **Replace key**: the old key stops working at once.
+**Note:** Never put the preview key in browser code. Anyone who has it can read every unpublished draft. If it leaks, click **Replace key** on <Dash to="/dashboard/api#keys">API keys</Dash>: the old key stops working at once.
 
 ## Add your sites
 
 **Preview on site** opens the address you add here.
 
-1. In the same card, under **Your sites**, enter your site's address, such as `https://acme.com`.
+1. On <Dash to="/dashboard/api#keys">API keys</Dash>, in the **Preview key** card, under **Your sites**, enter your site's address, such as `https://acme.com`.
 2. To add a staging copy too, click **Add a site** and enter its address.
 3. Click **Save**.
 

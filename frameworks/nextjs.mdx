@@ -4,6 +4,8 @@ icon: "/icons/nextdotjs.svg"
 description: Build a Next.js site on TuxCMS content, with refresh on publish and draft preview.
 ---
 
+import { Dash, SiteAddress } from "/snippets/dashboard.jsx";
+
 Read TuxCMS pages and posts in a Next.js App Router site, refresh them when an editor publishes, and preview drafts with Next.js draft mode.
 
 ## Requirements
@@ -110,7 +112,7 @@ export async function POST(request: Request) {
 
 Add the webhook in TuxCMS:
 
-1. In the dashboard, click **API & webhooks**, then the **Webhooks** tab.
+1. Open <Dash to="/dashboard/api#webhooks">Webhooks</Dash> in your dashboard.
 2. Click **Add webhook**.
 3. Enter a **Name**, such as `Next.js`, and this **Address to call**:
 
@@ -122,7 +124,7 @@ Add the webhook in TuxCMS:
 
 ## Add draft preview
 
-Add your site under **Your sites** in the dashboard. See [Draft preview](/draft-preview#add-your-sites).
+Add your site under **Your sites** on <Dash to="/dashboard/api#keys">API keys</Dash>. See [Draft preview](/draft-preview#add-your-sites).
 
 Then create `app/api/draft/route.ts`, the route that **Preview on site** opens. It checks the `token` with TuxCMS and never caches the response. `draftMode().enable()` sets a cookie that only Next.js can make, so `getPage` and `getPost` read drafts for this editor. The route then redirects to `data.path`, the page TuxCMS made the token for:
 
