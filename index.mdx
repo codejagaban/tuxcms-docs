@@ -43,15 +43,19 @@ export const Try = () => {
   const sample = samples[at];
   return (
     <div className="tux-try">
-      <div className="tux-switch" role="tablist" aria-label="Examples">
+      <div className="tux-switch" role="tablist" aria-label="Examples" style={{ "--at": at }}>
+        <span className="tux-switch__pill" aria-hidden="true" />
         {samples.map((s, i) => (
           <button key={s.label} type="button" role="tab" aria-selected={i === at} onClick={() => setAt(i)}>{s.label}</button>
         ))}
       </div>
       <div className="tux-sample" role="tabpanel" aria-label={sample.label}>
         <div className="tux-sample__head">{sample.head === "terminal" ? <HiTerminal /> : <HiWebhook />}{sample.head}</div>
-        <pre>{sample.lines.map((line, i) => (
-          <div key={i}>{line.map(([tone, text], j) => <span key={j} className={tone || undefined}>{text}</span>)}</div>
+        <pre key={at}>{sample.lines.map((line, i) => (
+          <div key={i} className="tux-line" style={{ "--i": i }}>
+            {line.map(([tone, text], j) => <span key={j} className={tone || undefined}>{text}</span>)}
+            {sample.head === "terminal" && i === sample.lines.length - 1 ? <span className="tux-caret" aria-hidden="true" /> : null}
+          </div>
         ))}</pre>
       </div>
     </div>
