@@ -1,6 +1,6 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "maple",
+  "theme": "luma",
   "version": 2,
   "name": "TuxCMS",
   "description": "Build a site with any tool and keep it up to date from TuxCMS.",
@@ -29,7 +29,10 @@
         "groups": [
           {
             "group": "Get started",
-            "pages": ["index", "quickstart"]
+            "pages": [
+              "index",
+              "quickstart"
+            ]
           },
           {
             "group": "Guides",
@@ -45,14 +48,34 @@
           },
           {
             "group": "Frameworks",
-            "pages": ["frameworks/nextjs", "frameworks/astro"]
+            "pages": [
+              "frameworks/nextjs",
+              "frameworks/astro"
+            ]
           }
-        ]
+        ],
+        "icon": "/icons/book-open.svg"
       },
       {
         "tab": "API reference",
-        "openapi": "openapi.yaml"
+        "openapi": "openapi.yaml",
+        "icon": "/icons/connect.svg"
       }
     ]
+  },
+  "background": {
+    "color": {
+      "light": "#ffffff",
+      "dark": "#0a0a0a"
+    }
+  },
+  "appearance": {
+    "default": "light",
+    "strict": true
+  },
+  "styling": {
+    "codeblocks": {
+      "theme": "css-variables"
+    }
   }
 }

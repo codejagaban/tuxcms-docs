@@ -1,5 +1,6 @@
 ---
 title: Keys
+icon: "/icons/key.svg"
 description: The public key reads what is published. The preview key reads drafts.
 ---
 
@@ -21,7 +22,7 @@ The dashboard shows how often the key is used, when it was last used and, when a
 
 Starts with `tux_prv_`. It reads drafts as well, through the [draft preview](/draft-preview) endpoints, which the public key cannot open (they answer `403`).
 
-<Warning>
+<Warning icon="/icons/alert.svg">
   Keep the preview key on your site's server, for example in an environment variable such as `TUXCMS_PREVIEW_KEY`. Never put it in browser code: anyone who has it can read unpublished drafts.
 </Warning>
 
