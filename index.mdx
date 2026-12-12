@@ -1,41 +1,109 @@
 ---
-title: Introduction
+title: TuxCMS docs
+sidebarTitle: Introduction
+icon: "/icons/book-open.svg"
 description: Build your site with any tool and let TuxCMS hold the content.
+mode: custom
 ---
 
-TuxCMS can publish a site for you, or hand its content to a site you build yourself with Next.js, Astro, Nuxt, SvelteKit or anything that can make a web request. Editors keep working in the dashboard; your site reads what they publish through the API.
+import { HiArrow, HiSend, HiWebhook, HiFlash, HiKey, HiClock, HiRefresh, HiView, HiImage, HiMail, HiAlert, HiGlobe, HiFiles, HiNews, HiWork, HiAlbum, HiDrafts, HiSearch, HiCode } from "/snippets/hugeicons.jsx";
 
-Every TuxCMS site has its own API at:
+export const Sky = () => <div className="tux-hero__sky" aria-hidden="true"><div className="tux-hero__photo" /></div>;
 
-```text
-https://<your-site>/api/v1
-```
+export const Sample = () => {
+  const K = ({ t }) => <span className="k">"{t}"</span>;
+  const S = ({ t }) => <span className="s">"{t}"</span>;
+  return (
+    <pre className="tux-code">
+      {"{\n  "}<K t="data" />{": [{\n    "}<K t="title" />{": "}<S t="Notes on pricing our work" />{",\n    "}<K t="path" />{": "}<S t="/blog/notes-on-pricing/" />{",\n    "}<K t="reading_minutes" />{": "}<span className="n">4</span>{"\n  }]\n}"}
+    </pre>
+  );
+};
 
-## What you can read
+export const Path = ({ href, icon, title, children }) => (
+  <a className="tux-path" href={href}>
+    <span className="tux-path__icon">{icon}</span>
+    <span className="tux-path__title">{title}</span>
+    <HiArrow className="tux-path__go" />
+    <span className="tux-path__say">{children}</span>
+  </a>
+);
 
-- **The site:** its name, menu, contact details, social links and legal links, in one call.
-- **Pages:** every published page with its sections and SEO, found by path.
-- **The blog:** posts, tags and authors.
-- **Jobs:** open vacancies, with a form to apply.
-- **Media:** pictures with ready-made WebP sizes.
-- **Drafts:** pages and posts before they are published, for previews.
+<div className="tux-home">
+  <section className="tux-hero">
+    <Sky />
+    <div className="tux-hero__copy">
+      <h1 className="tux-hero__title">Build on TuxCMS</h1>
+      <p className="tux-hero__say">Editors keep the dashboard. Your site reads what they publish, from any framework, through one small API.</p>
+      <a className="tux-go" href="/quickstart">Start the quickstart <HiArrow /></a>
+    </div>
+  </section>
 
-And your site can send the **enquiry**, **waitlist** and **job application** forms straight into the dashboard's inbox.
+  <section className="tux-flow" aria-label="How a post reaches your site">
+    <div className="tux-flow__board">
+      <div className="tux-pane">
+        <div className="tux-pane__head"><b>Dashboard</b><span>Blog</span></div>
+        <div className="tux-post">
+          <span className="tux-status">Published</span>
+          <span className="tux-post__title">Notes on pricing our work</span>
+          <span className="tux-post__meta">Ada Okafor · 4 min read</span>
+        </div>
+        <div className="tux-pane__foot">
+          <span className="tux-pane__note">Publishing tells your site</span>
+          <span className="tux-publish"><HiSend />Publish</span>
+        </div>
+      </div>
 
-## Two keys
+      <div className="tux-wire">
+        <HiWebhook />
+        <div className="tux-wire__line"><span className="tux-wire__pulse" /></div>
+        <span className="tux-wire__label">POST /rebuild</span>
+      </div>
 
-| Key | Starts with | Reads | Where it goes |
-| --- | --- | --- | --- |
-| Public key | `tux_pub_` | What is published | Anywhere, including browser code |
-| Preview key | `tux_prv_` | Drafts too | Only your site's server |
+      <div className="tux-pane">
+        <div className="tux-pane__head"><b>Your site</b><span>Next.js, Astro, anything</span></div>
+        <div className="tux-req"><span>GET</span><span>/api/v1/public/posts</span></div>
+        <Sample />
+      </div>
+    </div>
+  </section>
 
-An admin finds both under **API & webhooks** in the dashboard. See [Keys](/keys).
-
-<Columns cols={2}>
-  <Card title="Quickstart" href="/quickstart">
-    Read your first posts in a few minutes.
-  </Card>
-  <Card title="API reference" href="/api-reference/site/get-the-site">
-    Every endpoint, with a playground to try it.
-  </Card>
-</Columns>
+  <section className="tux-paths">
+    <p className="tux-paths__lead">Guides and reference<span>for TuxCMS sites.</span></p>
+    <div className="tux-paths__rows">
+      <div className="tux-paths__group">
+        <p className="tux-paths__name">Guides</p>
+        <div className="tux-paths__list">
+          <Path href="/quickstart" icon={<HiFlash />} title="Quickstart">Fetch your blog posts as JSON in a few minutes.</Path>
+          <Path href="/keys" icon={<HiKey />} title="Keys">The public key, the preview key, and where each goes.</Path>
+          <Path href="/rebuild-on-publish" icon={<HiRefresh />} title="Rebuild on publish">Update your site the moment an editor publishes.</Path>
+          <Path href="/draft-preview" icon={<HiView />} title="Draft preview">Show editors their drafts on your real site.</Path>
+          <Path href="/forms" icon={<HiMail />} title="Forms">Send enquiries and applications to the inbox.</Path>
+          <Path href="/images" icon={<HiImage />} title="Images">Ready-made WebP sizes for every picture.</Path>
+          <Path href="/caching" icon={<HiClock />} title="Caching and limits">How long responses are cached, and request limits.</Path>
+          <Path href="/errors" icon={<HiAlert />} title="Answers and errors">What each status means and what to do.</Path>
+        </div>
+      </div>
+      <div className="tux-paths__group">
+        <p className="tux-paths__name">Frameworks</p>
+        <div className="tux-paths__list">
+          <Path href="/frameworks/nextjs" icon={<img src="/icons/nextdotjs.svg" alt="" />} title="Next.js">App Router pages, rebuilds and draft mode.</Path>
+          <Path href="/frameworks/astro" icon={<img src="/icons/astro.svg" alt="" />} title="Astro">Static pages, rebuilds and a preview route.</Path>
+        </div>
+      </div>
+      <div className="tux-paths__group">
+        <p className="tux-paths__name">The API</p>
+        <div className="tux-paths__list">
+          <Path href="/api-reference/site/get-the-site" icon={<HiGlobe />} title="The site">Name, menu, contact details and links in one call.</Path>
+          <Path href="/api-reference/pages/get-a-page-by-its-path" icon={<HiFiles />} title="Pages">Every published page with its sections and SEO.</Path>
+          <Path href="/api-reference/blog/list-posts" icon={<HiNews />} title="Blog">Posts, tags and authors.</Path>
+          <Path href="/api-reference/jobs/list-open-jobs" icon={<HiWork />} title="Jobs">Open vacancies, with a form to apply.</Path>
+          <Path href="/api-reference/media/get-a-file" icon={<HiAlbum />} title="Media">Files and pictures, with their sizes.</Path>
+          <Path href="/api-reference/search/search" icon={<HiSearch />} title="Search">Search pages and posts together.</Path>
+          <Path href="/api-reference/draft-preview/check-a-preview-token" icon={<HiDrafts />} title="Draft preview">Pages and posts before they are published.</Path>
+          <Path href="/api-reference/forms/send-an-enquiry" icon={<HiCode />} title="Forms">Enquiries, the waitlist and job applications.</Path>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
