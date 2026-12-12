@@ -194,12 +194,27 @@ code, pre, kbd, samp, .font-mono {
   background: var(--tux-paper-3) !important;
 }
 [data-layout-item="sidebar-item"]:focus-visible { background: var(--tux-wash) !important; color: var(--tux-ink) !important; }
-[data-layout-item="sidebar-item"] > span:first-child {
+[data-layout-item="sidebar-item"] > span:has(> img) {
   width: 20px !important;
   height: 20px !important;
   color: inherit !important;
 }
-[data-layout-item="sidebar-item"][aria-current="page"] > span:first-child { color: var(--tux-blue) !important; }
+[data-layout-item="sidebar-item"][aria-current="page"] > span:has(> img) { color: var(--tux-blue) !important; }
+[data-layout-item="sidebar-item"] [data-layout-item="sidebar-label"] { color: inherit !important; }
+
+/* The API method sits at the end of the row as quiet type, not a tinted chip:
+   GET in the dashboard's green ink, POST in its amber ink. */
+[data-layout-item="sidebar-item"] > span:last-child:not(:has(> img)) > span {
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  font: 600 0.6875rem/1 var(--tux-mono) !important;
+  letter-spacing: 0.02em;
+  color: var(--tux-green-ink) !important;
+  opacity: 0.85;
+}
+[data-layout-item="sidebar-item"] [data-component-item="badge"][class*="special-sky"] { color: var(--tux-amber-ink) !important; }
 
 /* Icons arrive as <img>, which cannot take a colour. Paint each through a
    mask instead, so it follows the text: muted, ink, blue when current, light
@@ -236,6 +251,17 @@ img[src="/icons/svelte.svg"] { --tux-icon: url("/icons/svelte.svg"); }
 img[src="/icons/view.svg"] { --tux-icon: url("/icons/view.svg"); }
 img[src="/icons/webhook.svg"] { --tux-icon: url("/icons/webhook.svg"); }
 img[src="/icons/work.svg"] { --tux-icon: url("/icons/work.svg"); }
+img[src="/icons/attach.svg"] { --tux-icon: url("/icons/attach.svg"); }
+img[src="/icons/briefcase.svg"] { --tux-icon: url("/icons/briefcase.svg"); }
+img[src="/icons/draft.svg"] { --tux-icon: url("/icons/draft.svg"); }
+img[src="/icons/home.svg"] { --tux-icon: url("/icons/home.svg"); }
+img[src="/icons/link.svg"] { --tux-icon: url("/icons/link.svg"); }
+img[src="/icons/note.svg"] { --tux-icon: url("/icons/note.svg"); }
+img[src="/icons/people.svg"] { --tux-icon: url("/icons/people.svg"); }
+img[src="/icons/shield.svg"] { --tux-icon: url("/icons/shield.svg"); }
+img[src="/icons/tag.svg"] { --tux-icon: url("/icons/tag.svg"); }
+img[src="/icons/tree.svg"] { --tux-icon: url("/icons/tree.svg"); }
+img[src="/icons/user-add.svg"] { --tux-icon: url("/icons/user-add.svg"); }
 
 /* ---------- Article ---------- */
 

@@ -372,6 +372,7 @@ paths:
       summary: Get the site
       description: "Returns the site's name, menu, contact details and social links. Private settings, such as analytics IDs and mail settings, are not included."
       operationId: getSite
+      x-mint: { metadata: { icon: "/icons/globe.svg" } }
       security: [{ publicKey: [] }]
       responses:
         "200":
@@ -395,6 +396,7 @@ paths:
       summary: List posts
       description: "Returns published posts, newest first, without their body. Get a single post to read its body."
       operationId: listPosts
+      x-mint: { metadata: { icon: "/icons/news.svg" } }
       security: [{ publicKey: [] }]
       parameters:
         - { name: tag, in: query, description: A tag's slug., schema: { type: string }, example: process }
@@ -424,6 +426,7 @@ paths:
       summary: Get a post
       description: "Returns one published post with its body. Drafts return `404`: read them with Preview a post."
       operationId: getPost
+      x-mint: { metadata: { icon: "/icons/note.svg" } }
       security: [{ publicKey: [] }]
       parameters:
         - $ref: "#/components/parameters/PostSlug"
@@ -448,6 +451,7 @@ paths:
       summary: List tags
       description: "Returns every tag used on at least one published post, sorted by name."
       operationId: listPostTags
+      x-mint: { metadata: { icon: "/icons/tag.svg" } }
       security: [{ publicKey: [] }]
       responses:
         "200":
@@ -473,6 +477,7 @@ paths:
       summary: List authors
       description: "Returns every author with at least one published post, sorted by name."
       operationId: listPostAuthors
+      x-mint: { metadata: { icon: "/icons/people.svg" } }
       security: [{ publicKey: [] }]
       responses:
         "200":
@@ -498,6 +503,7 @@ paths:
       summary: List open jobs
       description: "Returns open vacancies, newest first. Vacancies past their closing date are not included."
       operationId: listJobs
+      x-mint: { metadata: { icon: "/icons/work.svg" } }
       security: [{ publicKey: [] }]
       responses:
         "200":
@@ -516,6 +522,7 @@ paths:
       summary: Get a job
       description: "Returns one open vacancy with its full description. To apply, send the job's slug to Apply for a job."
       operationId: getJob
+      x-mint: { metadata: { icon: "/icons/briefcase.svg" } }
       security: [{ publicKey: [] }]
       parameters:
         - { name: slug, in: path, required: true, schema: { type: string }, example: full-stack-engineer }
@@ -537,6 +544,7 @@ paths:
       summary: Get a file
       description: "Returns one uploaded file by its ID. Pictures include WebP sizes for a `srcset`."
       operationId: getMedia
+      x-mint: { metadata: { icon: "/icons/image.svg" } }
       security: [{ publicKey: [] }]
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer }, example: 12 }
@@ -558,6 +566,7 @@ paths:
       summary: Find a file by its address
       description: "Returns the same file as Get a file, looked up by its URL. Use it for pictures inside page content."
       operationId: findMedia
+      x-mint: { metadata: { icon: "/icons/link.svg" } }
       security: [{ publicKey: [] }]
       parameters:
         - { name: url, in: query, required: true, schema: { type: string }, example: /storage/12/room.jpg }
@@ -579,6 +588,7 @@ paths:
       summary: Get a page by its path
       description: "Returns a published page by its full path, with its visible sections, SEO fields and child pages. An empty path or `/` returns the homepage. No key needed."
       operationId: resolvePage
+      x-mint: { metadata: { icon: "/icons/files.svg" } }
       security: []
       parameters:
         - { name: path, in: query, schema: { type: string }, example: /services/web-design }
@@ -599,6 +609,7 @@ paths:
       summary: Get the homepage
       description: "Returns the page set as the homepage, with its visible sections and SEO fields. No key needed."
       operationId: getHomepage
+      x-mint: { metadata: { icon: "/icons/home.svg" } }
       security: []
       responses:
         "200":
@@ -617,6 +628,7 @@ paths:
       summary: List every page
       description: "Returns every published page as a tree, with child pages under `children`, sorted by `order`, then title. No key needed."
       operationId: getPageTree
+      x-mint: { metadata: { icon: "/icons/tree.svg" } }
       security: []
       responses:
         "200":
@@ -634,6 +646,7 @@ paths:
       summary: Search
       description: "Returns published pages and posts that match the words in their title, content or excerpt. Pages are sorted by last update, posts newest first. No key needed."
       operationId: search
+      x-mint: { metadata: { icon: "/icons/search.svg" } }
       security: []
       parameters:
         - { name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 200 }, example: design }
@@ -675,6 +688,7 @@ paths:
       summary: Check a preview token
       description: "Checks a preview token and returns the path it was made for. Call it from your `/api/draft` route before showing a draft."
       operationId: verifyPreview
+      x-mint: { metadata: { icon: "/icons/shield.svg" } }
       security: [{ previewKey: [] }]
       parameters:
         - { name: token, in: query, required: true, schema: { type: string } }
@@ -700,6 +714,7 @@ paths:
       summary: Preview a page
       description: "Returns a page by its path in any status, including drafts. An empty path returns the homepage. Never cached."
       operationId: previewPage
+      x-mint: { metadata: { icon: "/icons/view.svg" } }
       security: [{ previewKey: [] }]
       parameters:
         - { name: path, in: query, schema: { type: string }, example: /about }
@@ -722,6 +737,7 @@ paths:
       summary: Preview a post
       description: "Returns a post by its slug in any status, including drafts. Never cached."
       operationId: previewPost
+      x-mint: { metadata: { icon: "/icons/draft.svg" } }
       security: [{ previewKey: [] }]
       parameters:
         - $ref: "#/components/parameters/PostSlug"
@@ -749,6 +765,7 @@ paths:
       summary: Get a form token
       description: "Returns a token to send as `form_token` with a form. A form sent without one, or less than three seconds after getting it, is marked as spam. Limited to 30 requests a minute."
       operationId: getFormToken
+      x-mint: { metadata: { icon: "/icons/key.svg" } }
       security: []
       responses:
         "200":
@@ -767,6 +784,7 @@ paths:
       summary: Send an enquiry
       description: "Saves an enquiry to the dashboard's Enquiries and emails it to the site. Extra fields are saved under `details`, so `service` becomes `details.service`. Limited to 5 requests a minute."
       operationId: sendEnquiry
+      x-mint: { metadata: { icon: "/icons/mail.svg" } }
       security: []
       requestBody:
         required: true
@@ -804,6 +822,7 @@ paths:
       summary: Join the waitlist
       description: "Adds an email address to the site's waitlist. Returns `404` when the site's theme has no waitlist. Limited to 5 requests a minute."
       operationId: joinWaitlist
+      x-mint: { metadata: { icon: "/icons/user-add.svg" } }
       security: []
       requestBody:
         required: true
@@ -836,6 +855,7 @@ paths:
       summary: Apply for a job
       description: "Saves a job application to the dashboard's Applications and emails it to the vacancy's contact. Limited to 5 requests a minute."
       operationId: applyForJob
+      x-mint: { metadata: { icon: "/icons/attach.svg" } }
       security: []
       requestBody:
         required: true
