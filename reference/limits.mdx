@@ -1,0 +1,44 @@
+---
+title: Limits and caching
+icon: "/icons/clock.svg"
+description: Rate limits, cache headers and conditional requests.
+---
+
+## Rate limits
+
+| Endpoints | Limit |
+| --- | --- |
+| `/public/*` | 120 requests a minute for each connection |
+| `/public/preview/*` | 120 requests a minute for each connection |
+| `/form-token` | 30 requests a minute for each connection |
+| `/enquiries`, `/waitlist`, `/job-applications` | 5 sends a minute for each connection, on each endpoint |
+
+Over the limit, the API returns `429`.
+
+## Cache headers
+
+Every `/public` response carries:
+
+```http
+Cache-Control: private, max-age=60
+ETag: "5d41402abc4b2a76b9719d911017c592"
+```
+
+| Header | Description |
+| --- | --- |
+| `Cache-Control` | The response may be kept for 60 seconds. |
+| `ETag` | A fingerprint of the response. |
+
+`/public/preview/*` responses carry `Cache-Control: no-store, private` and are never cached.
+
+## Conditional requests
+
+Send a stored `ETag` back in `If-None-Match`:
+
+```bash
+curl https://example.com/api/v1/public/posts \
+  -H "Authorization: Bearer tux_pub_..." \
+  -H 'If-None-Match: "5d41402abc4b2a76b9719d911017c592"'
+```
+
+If nothing changed, the response is `304 Not Modified` with an empty body.

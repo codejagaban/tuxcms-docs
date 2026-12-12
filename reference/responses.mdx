@@ -1,0 +1,51 @@
+---
+title: Responses and errors
+icon: "/icons/alert.svg"
+description: The shape of every API response, and what each status code means.
+---
+
+Responses are JSON, whatever the request's `Accept` header says. Dates are ISO 8601 strings.
+
+## Success
+
+The content is in `data`. A list adds `meta`:
+
+```json
+{
+  "data": [ ... ],
+  "meta": { "current_page": 1, "last_page": 5, "per_page": 9, "total": 41 }
+}
+```
+
+| Field | Description |
+| --- | --- |
+| `meta.current_page` | The page returned. |
+| `meta.last_page` | The last page there is. |
+| `meta.per_page` | Items on each page. |
+| `meta.total` | Items on every page together. |
+
+Lists take `?page=` to choose a page and `?per_page=` to change its size. The default and the maximum differ by endpoint; see the [API reference](/api-reference/blog/list-posts).
+
+## Status codes
+
+| Status | Meaning |
+| --- | --- |
+| `200` | The request worked. |
+| `201` | A form was accepted. A form held as spam also returns `201`. |
+| `304` | Nothing changed since the `ETag` you sent. The body is empty. |
+| `401` | The key is missing or not valid. |
+| `403` | The key cannot read this, or a preview token has run out. |
+| `404` | Nothing published at this address. Drafts return `404` outside the preview endpoints. |
+| `422` | A field is missing or not valid. |
+| `429` | Too many requests. See [Limits and caching](/reference/limits). |
+
+## Error body
+
+Errors carry a `message`. A `422` adds `errors`, with what is wrong with each field:
+
+```json
+{
+  "message": "The email field is required.",
+  "errors": { "email": ["The email field is required."] }
+}
+```

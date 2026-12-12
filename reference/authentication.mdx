@@ -1,0 +1,40 @@
+---
+title: Authentication
+icon: "/icons/key.svg"
+description: The keys the API accepts, what each one reads, and the endpoints that need none.
+---
+
+Requests to `/public` endpoints are authenticated with a key, sent as a bearer token:
+
+```http
+Authorization: Bearer tux_pub_...
+```
+
+## Keys
+
+| Key | Prefix | Reads | Shown in the dashboard |
+| --- | --- | --- | --- |
+| Public key | `tux_pub_` | Published content | Always |
+| Preview key | `tux_prv_` | Published content and drafts, through the draft preview endpoints | Once, when it is made |
+
+A site has one public key and at most one preview key. Replacing the preview key ends the old one at once.
+
+**Warning:** The preview key must never be sent to a browser. Anyone who has it can read every draft.
+
+## Endpoints and the key they need
+
+| Endpoints | Key |
+| --- | --- |
+| `/public/site`, `/public/posts`, `/public/post-tags`, `/public/post-authors`, `/public/jobs`, `/public/media` | Public key or preview key |
+| `/public/preview/*` | Preview key |
+| `/pages/*`, `/search` | None |
+| `/form-token`, `/enquiries`, `/waitlist`, `/job-applications` | None |
+
+## Failures
+
+| Status | Cause |
+| --- | --- |
+| `401` | The `Authorization` header is missing, or the key is not valid. |
+| `403` | The key is valid but cannot read this endpoint, such as the public key on `/public/preview/*`. |
+
+See [Responses and errors](/reference/responses) for the shape of an error.

@@ -1,0 +1,28 @@
+---
+title: Image object
+icon: "/icons/image.svg"
+description: The object the API returns for every picture.
+---
+
+A post's cover, the site's logo and every upload are returned as an image object:
+
+```json
+{
+  "url": "https://example.com/storage/12/room.jpg",
+  "alt": "The sitting room",
+  "sizes": [
+    { "url": "https://example.com/storage/12/conversions/room-w480.webp", "width": 480 },
+    { "url": "https://example.com/storage/12/conversions/room-w960.webp", "width": 960 }
+  ]
+}
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `url` | string | The original file. |
+| `alt` | string or `null` | The alt text the editor gave it. |
+| `sizes` | array | WebP copies, narrowest first. Empty for GIFs, SVGs and pictures from other sites. |
+| `sizes[].url` | string | The copy's address. |
+| `sizes[].width` | integer | The copy's width in pixels. |
+
+Page sections and post bodies refer to uploads by address only. [`GET /public/media?url=`](/api-reference/media/find-a-file-by-its-address) returns the image object for an address, or `404` if it is not an upload on the site.

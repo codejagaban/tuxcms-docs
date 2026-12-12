@@ -1,0 +1,39 @@
+---
+title: Webhook requests
+icon: "/icons/webhook.svg"
+description: The request TuxCMS sends to each webhook when an editor publishes.
+---
+
+On every publish, TuxCMS sends a `POST` with a JSON body to every webhook at once, and waits up to 8 seconds for each answer.
+
+```json
+{
+  "event": "publish",
+  "site": "https://example.com",
+  "published_at": "2026-12-11T10:00:00+00:00",
+  "changed": ["posts"]
+}
+```
+
+## Body
+
+| Field | Description |
+| --- | --- |
+| `event` | `publish`, or `test` when sent by the **Test** button. |
+| `site` | The address of the TuxCMS site that published. |
+| `published_at` | When it published, in ISO 8601. |
+| `changed` | What was edited since the last publish: `pages` (which includes the menu), `posts`, `jobs` and `site` (settings and media). |
+
+## When a webhook is called
+
+| Webhook setting | Called when |
+| --- | --- |
+| Every change (the default) | On every publish. |
+| Some changes | When one of the chosen kinds changed, when `site` changed, or when TuxCMS could not tell what changed. |
+
+## Rules
+
+- Addresses must use `https` and be on the public internet.
+- Redirects are not followed.
+- Addresses are stored encrypted. The dashboard shows them cut short.
+- A failed webhook does not stop the publish. The publish message names the webhook that failed.

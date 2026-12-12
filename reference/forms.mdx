@@ -1,0 +1,47 @@
+---
+title: Form fields
+icon: "/icons/mail.svg"
+description: The endpoints that take form submissions, and the fields each send carries.
+---
+
+The form endpoints need no key.
+
+## Endpoints
+
+| Form | Endpoint | Body |
+| --- | --- | --- |
+| Contact and other enquiries | [`POST /enquiries`](/api-reference/forms/send-an-enquiry) | JSON |
+| Waitlist | [`POST /waitlist`](/api-reference/forms/join-the-waitlist) | JSON |
+| Job application | [`POST /job-applications`](/api-reference/forms/apply-for-a-job) | `multipart/form-data`, with the CV |
+| Form token | [`GET /form-token`](/api-reference/forms/get-a-form-token) | None |
+
+## Enquiry fields
+
+| Field | Required | Description |
+| --- | --- | --- |
+| `name` | Yes | The sender's name. |
+| `email` | Yes | The sender's email address. |
+| `consent` | Yes | Must be `true`. |
+| `form_token` | No | The token from `GET /form-token`. Without it, the message is held as spam. |
+| `website` | No | A trap for bots. Must be empty, or the message is held as spam. |
+| Any other field | No | Kept as a detail and shown in the dashboard under its name, such as `service` as **Service**. |
+
+## Spam rules
+
+A send is held as spam, not emailed, when:
+
+- it has no `form_token`, or arrives within three seconds of getting one, or
+- `website` is not empty.
+
+A held send returns the same `201` as an accepted one.
+
+## Response
+
+```json
+{
+  "message": "Thank you. We have your details and will be in touch shortly.",
+  "reference": 57
+}
+```
+
+A form posted as plain HTML, without JavaScript, is redirected back with `?sent=1`, or `?sent=0` when a field was missing. It can return only to pages on the TuxCMS site itself.
