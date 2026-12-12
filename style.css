@@ -232,6 +232,7 @@ img[src="/icons/nuxt.svg"] { --tux-icon: url("/icons/nuxt.svg"); }
 img[src="/icons/quickstart.svg"] { --tux-icon: url("/icons/quickstart.svg"); }
 img[src="/icons/refresh.svg"] { --tux-icon: url("/icons/refresh.svg"); }
 img[src="/icons/search.svg"] { --tux-icon: url("/icons/search.svg"); }
+img[src="/icons/svelte.svg"] { --tux-icon: url("/icons/svelte.svg"); }
 img[src="/icons/view.svg"] { --tux-icon: url("/icons/view.svg"); }
 img[src="/icons/webhook.svg"] { --tux-icon: url("/icons/webhook.svg"); }
 img[src="/icons/work.svg"] { --tux-icon: url("/icons/work.svg"); }

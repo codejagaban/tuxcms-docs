@@ -51,7 +51,8 @@
             "pages": [
               "frameworks/nextjs",
               "frameworks/astro",
-              "frameworks/nuxt"
+              "frameworks/nuxt",
+              "frameworks/sveltekit"
             ]
           }
         ],

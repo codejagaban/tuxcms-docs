@@ -1,0 +1,174 @@
+---
+title: SvelteKit
+icon: "/icons/svelte.svg"
+description: Build a SvelteKit site on TuxCMS content, with refresh on publish and draft preview.
+---
+
+Read TuxCMS posts in SvelteKit server load functions, refresh them when an editor publishes, and preview drafts with a signed cookie.
+
+## Requirements
+
+- SvelteKit 2 and Svelte 5, with a server adapter such as `adapter-node`, `adapter-vercel` or `adapter-netlify`. A site built with `adapter-static` has no server: use a deploy hook for [Rebuild on publish](/rebuild-on-publish) instead.
+- A TuxCMS site, with its public key and a preview key. See [Keys](/keys).
+
+## Environment variables
+
+Add the keys to `.env`. None of them start with `PUBLIC_`, so SvelteKit keeps them on the server:
+
+```bash .env
+TUXCMS_URL=https://example.com
+TUXCMS_KEY=tux_pub_...
+TUXCMS_PREVIEW_KEY=tux_prv_...
+REBUILD_SECRET=a-long-random-string
+```
+
+## Create a TuxCMS helper
+
+Keep every TuxCMS request in `src/lib/server/tuxcms.ts`. SvelteKit refuses to import anything from `$lib/server` into browser code, so the keys cannot leak:
+
+```ts src/lib/server/tuxcms.ts
+import { env } from '$env/dynamic/private';
+
+type Fetch = typeof fetch;
+const cache = new Map<string, { until: number; data: unknown }>();
+
+async function request(fetch: Fetch, path: string, key: string) {
+  const res = await fetch(`${env.TUXCMS_URL}/api/v1${path}`, {
+    headers: { Authorization: `Bearer ${key}` },
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`TuxCMS answered ${res.status} for ${path}`);
+  return (await res.json()).data;
+}
+
+export async function published(fetch: Fetch, path: string) {
+  const hit = cache.get(path);
+  if (hit && hit.until > Date.now()) return hit.data;
+  const data = await request(fetch, path, env.TUXCMS_KEY);
+  cache.set(path, { until: Date.now() + 60_000, data });
+  return data;
+}
+
+export const draft = (fetch: Fetch, path: string) => request(fetch, path, env.TUXCMS_PREVIEW_KEY);
+
+export async function verify(fetch: Fetch, token: string) {
+  const res = await fetch(
+    `${env.TUXCMS_URL}/api/v1/public/preview/verify?token=${encodeURIComponent(token)}`,
+    { headers: { Authorization: `Bearer ${env.TUXCMS_PREVIEW_KEY}` } },
+  );
+  return res.ok ? (await res.json()).data : null;
+}
+
+export const clearCache = () => cache.clear();
+```
+
+| Function | Description |
+| --- | --- |
+| `published` | Reads published content with the public key and keeps each answer for 60 seconds. A `404` returns `null`. |
+| `draft` | Reads drafts with the preview key. Drafts are never kept. |
+| `verify` | Checks a preview token with TuxCMS and returns the page it was made for, or `null`. |
+| `clearCache` | Forgets every kept answer. See [Refresh on publish](#refresh-on-publish). |
+
+Each function takes the `fetch` that SvelteKit hands to load functions and routes.
+
+## Show a post
+
+Create `src/routes/blog/[slug]/+page.server.ts`. It checks the `tux_preview` cookie on every request, reads the draft while an editor is previewing, and the published post otherwise:
+
+```ts src/routes/blog/[slug]/+page.server.ts
+import { error } from '@sveltejs/kit';
+import { draft, published, verify } from '$lib/server/tuxcms';
+import type { PageServerLoad } from './$types';
+
+export const load: PageServerLoad = async ({ params, cookies, fetch }) => {
+  const token = cookies.get('tux_preview');
+  const previewing = token ? await verify(fetch, token) : null;
+  const slug = encodeURIComponent(params.slug);
+
+  const post = previewing
+    ? await draft(fetch, `/public/preview/posts/${slug}`)
+    : await published(fetch, `/public/posts/${slug}`);
+  if (!post) error(404, 'Post not found');
+
+  return { post };
+};
+```
+
+Then render it in `+page.svelte`:
+
+```svelte src/routes/blog/[slug]/+page.svelte
+<script lang="ts">
+  let { data } = $props();
+</script>
+
+<article>
+  <h1>{data.post.title}</h1>
+  {@html data.post.body}
+</article>
+```
+
+`post.body` is the post as HTML. TuxCMS cleans what editors write before saving it.
+
+## Refresh on publish
+
+`published` keeps answers for 60 seconds. To show a change as soon as an editor clicks **Publish**, add a route that clears them and point a TuxCMS webhook at it:
+
+```ts src/routes/api/rebuild/+server.ts
+import { error, json } from '@sveltejs/kit';
+import { env } from '$env/dynamic/private';
+import { clearCache } from '$lib/server/tuxcms';
+import type { RequestHandler } from './$types';
+
+export const POST: RequestHandler = ({ url }) => {
+  if (url.searchParams.get('secret') !== env.REBUILD_SECRET) error(401, 'Not allowed');
+  clearCache();
+  return json({ ok: true });
+};
+```
+
+**Note:** The answers are kept in each server's memory. On a serverless host, every instance keeps its own copy, so a change can take up to 60 seconds to show everywhere.
+
+Add the webhook in TuxCMS:
+
+1. In the dashboard, click **API & webhooks**, then the **Webhooks** tab.
+2. Click **Add webhook**.
+3. Enter a **Name**, such as `SvelteKit`, and this **Address to call**:
+
+   ```text
+   https://acme.com/api/rebuild?secret=a-long-random-string
+   ```
+
+4. Click **Add webhook**, then **Test**.
+
+## Add draft preview
+
+Add your site under **Your sites** in the dashboard. See [Draft preview](/draft-preview#add-your-sites).
+
+Then create `src/routes/api/draft/+server.ts`, the route that **Preview on site** opens. It checks the `token` with TuxCMS, keeps it in an `httpOnly` cookie for the hour it lasts, and redirects to `data.path`, the page TuxCMS made the token for:
+
+```ts src/routes/api/draft/+server.ts
+import { error, redirect } from '@sveltejs/kit';
+import { verify } from '$lib/server/tuxcms';
+import type { RequestHandler } from './$types';
+
+export const GET: RequestHandler = async ({ url, cookies, fetch }) => {
+  const token = url.searchParams.get('token') ?? '';
+  const data = await verify(fetch, token);
+  if (!data) error(403, 'This preview link is not valid.');
+
+  cookies.set('tux_preview', token, {
+    path: '/', httpOnly: true, secure: true, sameSite: 'lax', maxAge: 3600,
+  });
+  redirect(307, data.path);
+};
+```
+
+The post page checks the token again on every request, so a copied cookie stops working when the token runs out.
+
+**Tip:** To let editors leave preview, add a route that calls `cookies.delete('tux_preview', { path: '/' })` and redirects home.
+
+## Related
+
+- [`GET /pages/tree`](/api-reference/pages/list-every-page): list every page and render each section by its `type`.
+- [Images](/images): serve the right size with a `srcset`.
+- [Forms](/forms): send your contact form into TuxCMS.
